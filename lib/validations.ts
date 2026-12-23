@@ -42,7 +42,7 @@ export const bookingSchema = z.object({
       return !Number.isNaN(chosen.getTime()) && chosen >= today;
     }, "Event date must be today or in the future"),
   location: z.string().trim().min(5, "Please enter the full event location").max(200, "Location is too long"),
-  guestCount: z.coerce
+  guestCount: z
     .number({ error: "Enter a valid guest count" })
     .int("Guest count must be a whole number")
     .min(1, "Guest count must be at least 1")
@@ -73,11 +73,11 @@ export const packageSchema = z.object({
     .max(1200, "Description is too long"),
   categoryId: z.string().trim().min(1, "Please select a catering category"),
   image: z.string().trim().min(1, "Package image is required — upload one or paste a URL"),
-  pricePerPerson: z.coerce
+  pricePerPerson: z
     .number({ error: "Enter a valid price" })
     .positive("Price per person must be greater than 0")
     .max(1_000_000, "Price seems too high"),
-  minGuests: z.coerce
+  minGuests: z
     .number({ error: "Enter a valid minimum guest count" })
     .int("Minimum guests must be a whole number")
     .min(1, "Minimum guests must be at least 1")
@@ -117,7 +117,7 @@ export const rejectSchema = z.object({
 export type RejectValues = z.infer<typeof rejectSchema>;
 
 export const reviewSchema = z.object({
-  rating: z.coerce.number().int().min(1, "Select a rating").max(5, "Rating must be between 1 and 5"),
+  rating: z.number({ error: "Select a rating" }).int().min(1, "Select a rating").max(5, "Rating must be between 1 and 5"),
   comment: z.string().trim().min(5, "Share a few words about the service").max(600, "Review is too long"),
 });
 export type ReviewValues = z.infer<typeof reviewSchema>;
