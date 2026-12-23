@@ -1,21 +1,279 @@
-# Next.js template
+# CaterPro — Catering Service Management Platform (Client)
 
-This is a Next.js template with shadcn/ui.
+> **Catering, thoughtfully served.**  
+> A complete, role-based front end for discovering catering packages, requesting event bookings, running a catering
+> kitchen, and overseeing an entire catering marketplace — built with Next.js App Router, BetterAuth, JWT and Tailwind CSS.
 
-## Adding components
+This repository contains the **client application** for CaterPro. It talks to a separate Express + MongoDB API server
+(contract documented in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). Authentication is hosted inside Next.js via
+BetterAuth (`/api/auth/*`); protected API calls are authorised with a short-lived JWT sent as `Authorization: Bearer`.
 
-To add components to your app, run the following command:
+---
 
+## ✨ What's inside
+
+### Public site
+- **Home** — editorial hero, live package search bar, how-it-works steps, featured packages, popular categories,
+  testimonials and a partner call-to-action.
+- **Catering packages** (`/packages`) — server-driven search, category and price filters, sorting (price, newest,
+  popular), pagination, URL-synced state, wishlist heart for signed-in customers and polished skeleton/empty states.
+- **Package details** (`/packages/[id]`) — cover image, pricing, full embedded menu with food categories and dish
+  photos, manager business profile, rating summary, wishlist toggle, and a protected booking request CTA.
+- **Booking request** (`/packages/[id]/book`) — authenticated customer flow with RHF + Zod validation, live fixed total
+  estimate (`pricePerPerson × guestCount`), server-computed final total and redirect to the new booking.
+- **About**, **Contact** (with validated enquiry form + FAQ) and **404 / error boundaries** designed in the same
+  editorial style.
+- **Floating CaterPro Assistant** — Gemini-backed chat widget (through `POST /api/ai/chat`) available for guests and
+  signed-in users, with suggested prompts, loading/error states and recommended package cards.
+
+### Authentication & security
+- **BetterAuth** with MongoDB adapter: email + password and optional Google OAuth.
+- **JWT plugin** — the client fetches a signed token from `GET /api/auth/token` and attaches it to every protected API
+  request; Express verifies it against `GET /api/auth/jwks`.
+- **Role system** (`customer` / `manager` / `admin`): new sign-ups are always `customer`; roles and `isActive` are
+  `input: false` fields that cannot be self-assigned — only admins can promote users or create managers.
+- **Server-side route guards** on `/dashboard/**` (session check + role layout + inactive-manager redirect to
+  `/unauthorized?reason=inactive`), so refreshing or deep-linking private routes is safe.
+- **Protected image upload route** (`/api/upload`) keeps the ImgBB key server-side (5 MB limit, image types); the
+  reusable `ImageUpload` component also allows pasting an image URL.
+
+### Customer dashboard (`/dashboard/customer`)
+- **Overview** — greeting, five stat cards, monthly spend area chart, booking status donut, recent bookings and quick
+  links.
+- **Explore packages** — the same rich explorer inside the dashboard shell.
+- **My bookings** — status filter tabs, paginated booking cards and refresh.
+- **Booking details** — full progress tracker, event details, menu snapshot, price breakdown, payment attempts,
+  manager contact card, activity timeline; cancel while `pending`; quotation PDF download; **Pay Now** only when the
+  event is `completed` and unpaid; verified review form once `completed` + `paid`.
+- **Payment history** — summary stats and every gateway attempt with transaction reference and status.
+- **Wishlist** — saved packages with instant removal.
+- **Profile** — avatar upload, personal details via `authClient.updateUser`.
+
+### Manager dashboard (`/dashboard/manager`)
+- **Overview** — revenue stats (total revenue, awaiting payment, bookings, completed events, packages…), monthly
+  revenue chart, status donut, recent booking activity, completed-but-unpaid follow-up list and top packages.
+- **My packages** — CRUD with embedded menu item editor (name, description, food category, optional photo), cover
+  image upload, availability switch, category selector, featured flag and delete confirmation.
+- **Booking requests** — searchable, status-filtered, paginated list and detail page.
+- **Booking detail** — accept (optional note) / decline (required reason) pending requests; advance accepted events
+  strictly `confirmed → preparation → in_progress → completed`; customer contact card; payment summary. Managers can
+  never mark a booking paid.
+- **Events** — month-grouped agenda with scope filters (all / upcoming / ongoing / completed).
+- **Payments** — revenue summary, completed events awaiting payment and full transaction list.
+- **Business profile** — public business fields (name, description, contact, address, cover image) plus personal
+  details.
+
+### Admin console (`/dashboard/admin`)
+- **Overview** — platform stats, monthly revenue chart, status distribution, top packages, recent transactions and
+  shortcut tiles.
+- **Managers** — search, add manager dialog (creates an authorised account with credentials + business details),
+  activate/deactivate with confirmation, and a detail dialog showing profile, packages and bookings.
+- **Customers** — search, role filter tabs, account detail dialog with booking history and a guarded role-change
+  dialog.
+- **Packages** — searchable, category/availability-filtered, paginated catalogue with visibility toggle, full edit
+  dialog (including menu items), public-page link and removal.
+- **Categories** — create/edit/delete dialog with cover image upload and package counts.
+- **All bookings** — search + status/payment/flagged filters, audit detail dialog (parties, event, payment records),
+  and flag/unflag with a reason.
+- **Transactions** — summary metrics (revenue, successful, pending, failed, refunded), search + status tabs,
+  paginated ledger and gateway detail dialog with copyable transaction ID and raw response.
+- **Profile** — personal account settings.
+
+### Payment result pages
+- `/payment/success`, `/payment/failed`, `/payment/cancel` read the gateway's query parameters and call
+  `POST /api/payments/verify` server-side, then display verifying / verified / pending / failed / unconfirmed states
+  with clear next actions. No payment is ever treated as successful without server verification.
+
+### Design system
+- Custom **editorial hospitality** identity: forest-pine green (`#1f4d3a`), saffron gold, warm paper cream, ink and
+  terracotta accents; serif display headings (Fraunces), humanist body (Manrope) and mono details (Geist Mono).
+- Forced **light theme** (no dark-mode flash), subtle paper-grain texture, arch imagery, generous rounded cards,
+  asymmetric compositions and motion-enhanced reveals.
+- Responsive mobile / tablet / desktop layouts, accessible labels/roles, focus-visible rings, reduced-clutter forms.
+- Consistent UX primitives: skeleton loaders, empty states, error-with-retry states, Sonner toasts, confirmation
+  dialogs and friendly API error messages.
+
+---
+
+## 🧱 Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 16 (App Router, React 19, TypeScript strict) |
+| Styling | Tailwind CSS v4, Base UI / shadcn base-nova primitives, custom tokens & utilities in `app/globals.css` |
+| Auth | BetterAuth + `@better-auth/mongo-adapter`, JWT plugin (`/api/auth/token`, `/api/auth/jwks`), Google OAuth |
+| Data fetching | Typed `fetch` wrapper in `lib/api.ts` (JWT cache, single 401 retry, envelope unwrapping) + `useAsyncData` hook |
+| Forms & validation | React Hook Form + Zod (`lib/validations.ts`) |
+| Charts | Recharts via `components/dashboard/charts.tsx` (area trend + donut) |
+| Motion | `motion` reveals, CSS keyframes, Sonner toasts |
+| PDF | `jspdf` quotation generator (`lib/pdf.ts`) |
+| Icons | `lucide-react` + hand-crafted brand SVGs (X, Facebook, Instagram, LinkedIn) |
+| Dates & formatting | `date-fns`, BDT (`৳`) currency formatting |
+
+---
+
+## 🚀 Getting started
+
+### 1. Prerequisites
+- Node.js 20+ and npm
+- A MongoDB instance (local `mongodb://127.0.0.1:27017/caterpro` or MongoDB Atlas)
+- The CaterPro Express API server running (default `http://localhost:5000`) — see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)
+
+### 2. Install & configure
 ```bash
-npx shadcn@latest add button
+npm install
+cp .env.example .env.local   # or edit the existing .env
 ```
 
-This will place the ui components in the `components` directory.
+Fill in the variables below. Only `NEXT_PUBLIC_*` values reach the browser.
 
-## Using components
+| Variable | Scope | Required | Description |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_APP_URL` | Client (public) | ✅ | Public URL of this Next.js app (e.g. `http://localhost:3000`). Used for auth callbacks, uploads, metadata and PDFs. |
+| `BETTER_AUTH_URL` | Server | ✅ | Base URL BetterAuth issues sessions/tokens for. Must equal the deployed client URL (no trailing slash). |
+| `BETTER_AUTH_SECRET` | Server | ✅ | 32+ character random secret for signing sessions/JWTs (`openssl rand -hex 32`). |
+| `MONGODB_URI` | Server | ✅ | MongoDB connection string for BetterAuth collections (`users`, `sessions`, `accounts`, `jwks`). |
+| `GOOGLE_CLIENT_ID` | Server | optional | Google OAuth client ID. Google sign-in is enabled only when both Google values are present. |
+| `GOOGLE_CLIENT_SECRET` | Server | optional | Google OAuth client secret. |
+| `NEXT_PUBLIC_API_URL` | Client (public) | ✅ | Base URL of the Express API (no trailing slash, no `/api` suffix), e.g. `http://localhost:5000`. |
+| `IMGBB_API_KEY` | Server | optional* | ImgBB API key used by `/api/upload` to host uploaded images. Without it, users can still paste image URLs. |
 
-To use the components in your app, import them as follows:
+\* Uploads require the key; the paste-URL fallback keeps package/profile forms usable without it.
 
-```tsx
-import { Button } from "@/components/ui/button";
+Google OAuth redirect URI to register in Google Cloud Console:  
+`<BETTER_AUTH_URL>/api/auth/callback/google`
+
+### 3. Run
+```bash
+# terminal 1 — MongoDB (if running locally), e.g. mongod --dbpath ...
+# terminal 2 — Express API server (separate repo) on http://localhost:5000
+
+npm run dev
+# open http://localhost:3000
 ```
+
+> **Note:** If MongoDB is not reachable, public pages still render, but sign-in / sign-up and dashboard guards that
+> read the BetterAuth session will fail gracefully (`getServerSession` returns `null`) and API calls will show
+> friendly error states. Start MongoDB before testing auth flows.
+
+### 4. Create the first admin / manager
+- Customers self-register at `/register` (always get the `customer` role).
+- There is no public way to become a manager or admin by design. Bootstrap your first admin directly in MongoDB
+  (set `user.role = "admin"` on the account you registered), then sign in and use **Admin → Managers → Add manager**
+  to create authorised catering partners. Promote additional admins from **Admin → Customers → Role** if required.
+
+---
+
+## 📜 Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Next.js dev server |
+| `npm run build` | Production build |
+| `npm start` | Serve the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run format` | Prettier write for `**/*.{ts,tsx}` |
+
+---
+
+## 🗂 Project structure
+
+```
+app/
+  (site)/                     Public site group (Navbar + Footer + Assistant)
+    page.tsx                  Home
+    packages/                 Explorer, details, booking request
+    about/, contact/
+    payment/{success,failed,cancel}/
+    unauthorized/
+    error.tsx
+  (auth)/                     Login & register with split editorial shell
+  dashboard/
+    layout.tsx                Server session guard + DashboardShell
+    page.tsx                  Role-based redirect
+    {customer,manager,admin}/ Role layouts + feature pages
+  api/
+    auth/[...all]/route.ts    BetterAuth handler
+    upload/route.ts           Session-protected ImgBB upload
+  layout.tsx, globals.css, not-found.tsx, error.tsx
+
+components/
+  admin/ manager/ customer/    Dashboard feature clients
+  dashboard/                   Shell, stats, charts, states, dialogs, pagination, image upload, progress
+  packages/                    Explorer, details, booking request
+  home/ site/ auth/ payment/ ai/
+  ui/                          shadcn base-nova primitives (Base UI)
+
+lib/
+  api.ts                      Typed API client, JWT cache, upload helper
+  auth.ts, auth-client.ts, session.ts
+  validations.ts              Zod schemas shared by forms
+  format.ts                   Currency, dates, status labels/styles, food categories, next-status map
+  pdf.ts                      Quotation PDF generator
+  site-data.ts                Static editorial content
+
+handoff documents/
+  docs/API_CONTRACT.md        Full backend contract, auth/JWT, workflows, server checklist
+  .env.example                Documented environment variables
+```
+
+---
+
+## 🔄 How the core flows work
+
+1. **Booking request** — a signed-in customer opens a package, submits event date, type, guest count, location,
+   contact phone and optional instructions. The client previews `pricePerPerson × guestCount`; the server computes and
+   stores the authoritative total with `status: "pending"`, `paymentStatus: "unpaid"`.
+2. **Manager review** — the manager accepts (booking becomes `confirmed`, optional note) or declines with a reason
+   (`rejected`). Accepted bookings move strictly through `preparation → in_progress → completed`.
+3. **Pay after service** — only once `completed` does the customer see **Pay Now** on the booking page. The server
+   rejects partial/duplicate payments; it creates a gateway checkout session and redirects. On return, the result page
+   calls `/api/payments/verify`; the gateway callback remains the source of truth. Paid attempts show in payment
+   history; failed/cancelled attempts can be retried.
+4. **Reviews** — unlock only for `completed` + `paid` bookings (one per booking), reinforcing verified feedback.
+5. **Quotation PDF** — available from `confirmed` onwards; generated client-side with jsPDF from the booking snapshot.
+6. **Wishlist** — customers toggle packages from cards/details; stored on the server and listed in the dashboard.
+7. **AI assistant** — the floating widget posts the conversation to `POST /api/ai/chat`; the backend grounds replies
+   in live packages and may return recommended package cards.
+
+---
+
+## 🔐 Environment & deployment notes
+
+- **Vercel / Node hosting for this client**: set all eight variables in the project settings. `BETTER_AUTH_URL` and
+  `NEXT_PUBLIC_APP_URL` must be the final HTTPS site URL; register
+  `https://<your-domain>/api/auth/callback/google` as a Google OAuth redirect URI.
+- **Express API**: set its own `CLIENT_URL` to the deployed client origin, configure CORS for that origin (methods
+  `GET, POST, PUT, PATCH, DELETE, OPTIONS`; headers `Content-Type, Authorization, Accept`), and allow it to fetch
+  `<CLIENT_URL>/api/auth/jwks` for JWT verification. When the API runs on a different host (Render/Railway/VM), avoid
+  cold-start 504s by keeping the service warm or on a paid instance; the client shows friendly retry states for
+  network/5xx errors.
+- **Payment gateway**: the client sends the customer to `gatewayUrl` returned by `/api/payments/initiate`. Configure
+  gateway success/fail/cancel URLs to point at `${CLIENT_URL}/payment/success|failed|cancel` and the server callback/IPN
+  at the Express API. Verification and "paid" transitions must happen server-side.
+- **ImgBB**: `IMGBB_API_KEY` stays server-side in `/api/upload`; images are served via remote URLs and rendered with
+  `SafeImage` (unoptimized to support any external host).
+- **Light theme forced** (`forcedTheme="light"`), so there is no dark-mode inconsistency between devices.
+
+---
+
+## ✅ Verification & commit history
+
+- `npx tsc --noEmit` passes with zero errors.
+- `npm run build` is used to validate the production bundle.
+- Live auth/payment/API round-trips depend on local MongoDB + the separate Express server; during client development
+  these were not available locally, so the full contract is codified in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)
+  for the backend team.
+- Development history is split into small, meaningful conventional commits: foundation & design system, BetterAuth +
+  JWT, shared types/API client, layout, home, packages explorer/details/booking, auth pages, about/contact, dashboard
+  shell + customer workspace, manager workspace, admin console, payment result pages, error/404 pages, docs and UX
+  polish.
+
+---
+
+## 📌 Out of scope in this repository
+
+- The Express + MongoDB business API (packages, bookings, payments, reviews, admin endpoints, AI proxy) lives in a
+  separate server project — this client is coded against the contract in `docs/API_CONTRACT.md`.
+- Payment gateway merchant credentials, Gemini API key and ImgBB key are **not** included (configure in `.env`).
