@@ -10,20 +10,15 @@ export const getServerSession = cache(async (): Promise<AuthSession | null> => {
   try {
     return await auth.api.getSession({ headers: await headers() });
   } catch (error) {
+    // Next.js uses this thrown error internally to switch a route to dynamic rendering.
+    // Let it propagate instead of treating it as an auth failure.
+    const digest = (error as { digest?: string } | null)?.digest;
+    if (digest === "DYNAMIC_SERVER_USAGE" || digest === "NEXT_DYNAMIC_SERVER_USAGE") {
+      throw error;
+    }
     console.error("[session] Failed to read session:", error);
     return null;
   }
 });
 
-export function getDashboardPath(role?: string | null): string {
-  switch (role) {
-    case "admin":
-      return "/dashboard/admin";
-    case "manager":
-      return "/dashboard/manager";
-    case "customer":
-      return "/dashboard/customer";
-    default:
-      return "/dashboard";
-  }
-}
+export { getDashboardPath } from "@/lib/dashboard";

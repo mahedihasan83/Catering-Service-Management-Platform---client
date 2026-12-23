@@ -30,7 +30,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { authClient, useSession } from "@/lib/auth-client";
 import { ROLE_LABELS, getErrorMessage } from "@/lib/format";
-import { getDashboardPath } from "@/lib/session";
+import { getDashboardPath } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [

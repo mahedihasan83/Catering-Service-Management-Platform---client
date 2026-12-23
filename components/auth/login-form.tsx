@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/format";
 import { loginSchema, type LoginValues } from "@/lib/validations";
-import { getDashboardPath } from "@/lib/session";
+import { getDashboardPath } from "@/lib/dashboard";
 
 function friendlyAuthError(message?: string): string {
   const lower = (message ?? "").toLowerCase();

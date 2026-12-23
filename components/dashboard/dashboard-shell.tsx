@@ -41,7 +41,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { clearTokenCache } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { ROLE_LABELS, getErrorMessage } from "@/lib/format";
-import { getDashboardPath } from "@/lib/session";
+import { getDashboardPath } from "@/lib/dashboard";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/types";
 
