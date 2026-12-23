@@ -1,0 +1,150 @@
+import { jsPDF } from "jspdf";
+import type { Booking } from "@/types";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
+
+/**
+ * Optional feature: downloadable approved quotation PDF for a confirmed booking.
+ * Totals come straight from the server-computed booking record.
+ */
+export function downloadQuotationPdf(booking: Booking) {
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 48;
+  let y = 56;
+
+  // Header band
+  doc.setFillColor(31, 77, 58);
+  doc.rect(0, 0, pageWidth, 92, "F");
+  doc.setTextColor(250, 246, 238);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.text("CaterPro", margin, 46);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
+  doc.text("Catering Service Management Platform", margin, 64);
+  doc.text("Approved Catering Quotation", pageWidth - margin, 46, { align: "right" });
+  doc.text(`Ref: ${booking.bookingCode ?? booking.id}`, pageWidth - margin, 64, { align: "right" });
+
+  y = 128;
+  doc.setTextColor(35, 42, 38);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(15);
+  doc.text(booking.package?.name ?? "Catering Package", margin, y);
+  y += 22;
+
+  const drawRow = (label: string, value: string) => {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(110, 105, 95);
+    doc.text(label, margin, y);
+    doc.setTextColor(35, 42, 38);
+    doc.setFont("helvetica", "bold");
+    const lines = doc.splitTextToSize(value || "—", pageWidth - margin * 2 - 170);
+    doc.text(lines, margin + 170, y);
+    y += 16 + (lines.length - 1) * 13;
+  };
+
+  drawRow("Customer", booking.customer?.name ?? "—");
+  drawRow("Catering Manager", booking.manager?.businessName || booking.manager?.name || "—");
+  drawRow("Event Type", booking.eventType || "—");
+  drawRow("Event Date", formatDate(booking.eventDate));
+  drawRow("Venue / Location", booking.location || "—");
+  drawRow("Guest Count", `${booking.guestCount}`);
+  drawRow("Status", booking.status.replace(/_/g, " ").toUpperCase());
+  drawRow("Quotation Date", formatDateTime(new Date().toISOString()));
+
+  y += 12;
+  doc.setDrawColor(226, 219, 205);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 24;
+
+  // Pricing table
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.setTextColor(31, 77, 58);
+  doc.text("Pricing Breakdown", margin, y);
+  y += 20;
+
+  doc.setFillColor(246, 241, 232);
+  doc.rect(margin, y - 14, pageWidth - margin * 2, 26, "F");
+  doc.setFontSize(9.5);
+  doc.setTextColor(90, 84, 74);
+  doc.text("Description", margin + 10, y + 2);
+  doc.text("Amount", pageWidth - margin - 10, y + 2, { align: "right" });
+  y += 30;
+
+  doc.setFont("helvetica", "normal");
+  doc.setTextColor(35, 42, 38);
+  doc.text(`Package price per person`, margin + 10, y);
+  doc.text(formatCurrency(booking.pricePerPerson), pageWidth - margin - 10, y, { align: "right" });
+  y += 18;
+  doc.text(`Number of guests`, margin + 10, y);
+  doc.text(`x ${booking.guestCount}`, pageWidth - margin - 10, y, { align: "right" });
+  y += 18;
+
+  doc.setDrawColor(226, 219, 205);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 24;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(13);
+  doc.text("Total Booking Amount", margin + 10, y);
+  doc.text(formatCurrency(booking.totalAmount), pageWidth - margin - 10, y, { align: "right" });
+  y += 26;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
+  doc.setTextColor(110, 105, 95);
+  doc.text(
+    "This is a fixed-price quotation. Payment is due in full after the catering service has been completed.",
+    margin,
+    y,
+    { maxWidth: pageWidth - margin * 2 },
+  );
+  y += 28;
+
+  // Menu items
+  const menuItems = booking.package?.menuItems ?? [];
+  if (menuItems.length > 0) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(31, 77, 58);
+    doc.text("Included Menu Items", margin, y);
+    y += 18;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(35, 42, 38);
+    menuItems.forEach((item) => {
+      if (y > 770) {
+        doc.addPage();
+        y = 56;
+      }
+      const category = item.category ? ` (${item.category})` : "";
+      doc.text(`•  ${item.name}${category}`, margin + 6, y);
+      y += 15;
+      if (item.description) {
+        doc.setFontSize(9);
+        doc.setTextColor(110, 105, 95);
+        const desc = doc.splitTextToSize(item.description, pageWidth - margin * 2 - 24);
+        doc.text(desc, margin + 20, y);
+        y += desc.length * 12 + 3;
+        doc.setFontSize(10);
+        doc.setTextColor(35, 42, 38);
+      }
+    });
+  }
+
+  y += 16;
+  if (y > 760) {
+    doc.addPage();
+    y = 56;
+  }
+  doc.setDrawColor(226, 219, 205);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 18;
+  doc.setFontSize(9);
+  doc.setTextColor(110, 105, 95);
+  doc.text("Generated by CaterPro · This document is system-generated and does not require a signature.", margin, y);
+  doc.text(`Booking ID: ${booking.id}`, margin, y + 14);
+
+  doc.save(`CaterPro-Quotation-${booking.bookingCode ?? booking.id.slice(-6)}.pdf`);
+}
