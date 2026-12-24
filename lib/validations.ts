@@ -30,30 +30,35 @@ export const registerSchema = z
   });
 export type RegisterValues = z.infer<typeof registerSchema>;
 
-export const bookingSchema = z.object({
-  eventType: z.string().trim().min(1, "Please select an event type"),
-  eventDate: z
-    .string()
-    .min(1, "Event date is required")
-    .refine((value) => {
-      const chosen = new Date(`${value}T00:00:00`);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      return !Number.isNaN(chosen.getTime()) && chosen >= today;
-    }, "Event date must be today or in the future"),
-  location: z.string().trim().min(5, "Please enter the full event location").max(200, "Location is too long"),
-  guestCount: z
-    .number({ error: "Enter a valid guest count" })
-    .int("Guest count must be a whole number")
-    .min(1, "Guest count must be at least 1")
-    .max(10000, "For events above 10,000 guests, please contact the manager"),
-  contactPhone: z
-    .string()
-    .trim()
-    .min(6, "Contact phone is required")
-    .max(20, "Phone number is too long"),
-  specialInstructions: z.string().trim().max(1000, "Please keep instructions under 1000 characters").optional(),
-});
+export function createBookingSchema(minGuests = 1) {
+  const minimum = Math.max(1, Math.floor(minGuests) || 1);
+  return z.object({
+    eventType: z.string().trim().min(1, "Please select an event type"),
+    eventDate: z
+      .string()
+      .min(1, "Event date is required")
+      .refine((value) => {
+        const chosen = new Date(`${value}T00:00:00`);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return !Number.isNaN(chosen.getTime()) && chosen >= today;
+      }, "Event date must be today or in the future"),
+    location: z.string().trim().min(5, "Please enter the full event location").max(200, "Location is too long"),
+    guestCount: z
+      .number({ error: "Enter a valid guest count" })
+      .int("Guest count must be a whole number")
+      .min(minimum, `This package requires at least ${minimum} ${minimum === 1 ? "guest" : "guests"}`)
+      .max(10000, "For events above 10,000 guests, please contact the manager"),
+    contactPhone: z
+      .string()
+      .trim()
+      .min(6, "Contact phone is required")
+      .max(20, "Phone number is too long"),
+    specialInstructions: z.string().trim().max(1000, "Please keep instructions under 1000 characters").optional(),
+  });
+}
+
+export const bookingSchema = createBookingSchema();
 export type BookingFormValues = z.infer<typeof bookingSchema>;
 
 export const menuItemSchema = z.object({

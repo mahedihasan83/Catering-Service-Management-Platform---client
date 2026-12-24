@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { api } from "@/lib/api";
 import { EVENT_TYPES, formatCurrency, getErrorMessage, todayInputDate } from "@/lib/format";
-import { bookingSchema, type BookingFormValues } from "@/lib/validations";
+import { createBookingSchema, type BookingFormValues } from "@/lib/validations";
 import { cn } from "@/lib/utils";
 
 interface BookingRequestClientProps {
@@ -53,6 +53,7 @@ export function BookingRequestClient({ packageId, user }: BookingRequestClientPr
   const router = useRouter();
   const { data: pkg, loading, error, reload } = useAsyncData(() => api.packages.get(packageId), [packageId]);
   const [submitting, setSubmitting] = useState(false);
+  const bookingSchema = useMemo(() => createBookingSchema(pkg?.minGuests ?? 1), [pkg?.minGuests]);
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
