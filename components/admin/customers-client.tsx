@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { api } from "@/lib/api";
+import { useSession } from "@/lib/auth-client";
 import { formatCurrency, formatDate, getErrorMessage, ROLE_LABELS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CustomerProfile, Role } from "@/types";
@@ -201,22 +202,23 @@ function CustomerDetailsDialog({
 
 function ChangeRoleDialog({
   customer,
+  currentUserId,
   onClose,
   onUpdated,
 }: {
   customer: CustomerProfile | null;
+  currentUserId?: string;
   onClose: () => void;
   onUpdated: (customer: CustomerProfile, role: Role) => void;
 }) {
-  const [role, setRole] = useState<Role>("customer");
+  const [role, setRole] = useState<Role>(customer?.role ?? "customer");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (customer) setRole(customer.role);
-  }, [customer]);
+  const isSelf = Boolean(customer && currentUserId && customer.id === currentUserId);
+  const isDemotingAdmin = Boolean(customer?.role === "admin" && role !== "admin");
 
   const handleSave = async () => {
-    if (!customer || role === customer.role) return;
+    if (!customer || isSelf || role === customer.role) return;
     setSaving(true);
     try {
       const updated = await api.admin.customers.updateRole(customer.id, role);
@@ -249,20 +251,19 @@ function ChangeRoleDialog({
         <div className="mt-4 space-y-2.5">
           {(["customer", "manager", "admin"] as Role[]).map((option) => {
             const selected = role === option;
-            const disabled = option === "manager" && customer?.role === "customer";
             return (
               <button
                 key={option}
                 type="button"
-                onClick={() => !disabled && setRole(option)}
+                onClick={() => setRole(option)}
                 aria-pressed={selected}
-                disabled={disabled}
+                disabled={isSelf}
                 className={cn(
                   "flex w-full items-start gap-3 rounded-2xl border p-4 text-left transition",
                   selected
                     ? "border-primary bg-primary/[0.04] ring-1 ring-primary/30"
                     : "border-border/80 bg-background/40 hover:border-primary/30",
-                  disabled && "cursor-not-allowed opacity-50",
+                  isSelf && "cursor-not-allowed opacity-60",
                 )}
               >
                 <span
@@ -276,9 +277,7 @@ function ChangeRoleDialog({
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-foreground">{ROLE_LABELS[option]}</span>
                   <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-                    {disabled
-                      ? "Promoting a customer to manager requires the Add Manager flow so business details and credentials are created securely."
-                      : ROLE_DESCRIPTIONS[option]}
+                    {ROLE_DESCRIPTIONS[option]}
                   </span>
                 </span>
               </button>
@@ -286,12 +285,25 @@ function ChangeRoleDialog({
           })}
         </div>
 
+        {isSelf ? (
+          <p className="mt-3 rounded-2xl bg-secondary/55 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+            You can&apos;t change the role of the account you&apos;re currently signed in with. Ask another admin to
+            update it if needed.
+          </p>
+        ) : isDemotingAdmin ? (
+          <p className="mt-3 flex items-start gap-2 rounded-2xl bg-destructive/5 px-4 py-3 text-xs leading-relaxed text-destructive">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0" />
+            Demoting an admin removes access to the admin console. The server refuses this if it would remove the last
+            remaining admin.
+          </p>
+        ) : null}
+
         <DialogFooter className="mt-2 rounded-none border-t border-border/70 bg-transparent p-0 pt-4">
           <Button variant="outline" disabled={saving} onClick={onClose} className="h-11 rounded-full px-5 text-sm">
             Keep current role
           </Button>
           <Button
-            disabled={saving || !customer || role === customer.role}
+            disabled={saving || !customer || isSelf || role === customer.role}
             onClick={handleSave}
             className="h-11 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/95"
           >
@@ -305,6 +317,8 @@ function ChangeRoleDialog({
 }
 
 export function AdminCustomersClient() {
+  const { data: session } = useSession();
+  const currentUserId = session?.user?.id;
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
@@ -498,15 +512,22 @@ export function AdminCustomersClient() {
       <div className="flex items-start gap-2.5 rounded-2xl bg-secondary/45 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
         <p>
-          <span className="font-semibold text-foreground">Role safety:</span> new sign-ups always start as customers.
-          Use the Add Manager flow for new catering partners; the role switch here is for correcting access or
-          promoting trusted accounts to admin.
+          <span className="font-semibold text-foreground">Role safety:</span> new sign-ups always start as customers,
+          and roles can only be changed here by an admin. Managers created through the Add Manager flow get business
+          credentials immediately; promoting an existing account here grants dashboard access, and the server blocks
+          demoting the last remaining admin.
         </p>
       </div>
 
       <CustomerDetailsDialog customerId={viewId} onClose={() => setViewId(null)} onChangeRole={setRoleTarget} />
 
-      <ChangeRoleDialog customer={roleTarget} onClose={() => setRoleTarget(null)} onUpdated={handleRoleUpdated} />
+      <ChangeRoleDialog
+        key={roleTarget?.id ?? "closed"}
+        customer={roleTarget}
+        currentUserId={currentUserId}
+        onClose={() => setRoleTarget(null)}
+        onUpdated={handleRoleUpdated}
+      />
     </div>
   );
 }

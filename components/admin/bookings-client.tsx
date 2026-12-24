@@ -100,11 +100,6 @@ function BookingDetailsDialog({
   const [flagBusy, setFlagBusy] = useState(false);
   const [flagError, setFlagError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setReason("");
-    setFlagError(null);
-  }, [bookingId]);
-
   const payments =
     booking?.payments && booking.payments.length > 0
       ? booking.payments
@@ -386,9 +381,14 @@ export function AdminBookingsClient() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
+  const [managerId, setManagerId] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [flaggedOnly, setFlaggedOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [viewId, setViewId] = useState<string | null>(null);
+
+  const { data: managers } = useAsyncData(() => api.admin.managers.list(), []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -404,22 +404,29 @@ export function AdminBookingsClient() {
         search: search || undefined,
         status: status || undefined,
         paymentStatus: paymentStatus || undefined,
+        managerId: managerId || undefined,
+        from: dateFrom || undefined,
+        to: dateTo || undefined,
         flagged: flaggedOnly ? "true" : undefined,
         page,
         limit: PAGE_SIZE,
       }),
-    [search, status, paymentStatus, flaggedOnly, page],
+    [search, status, paymentStatus, managerId, dateFrom, dateTo, flaggedOnly, page],
   );
 
   const bookings = data?.items ?? [];
   const total = data?.total ?? 0;
   const totalPages = data?.totalPages ?? 1;
-  const hasFilters = Boolean(search || status || paymentStatus || flaggedOnly);
+  const hasFilters = Boolean(search || status || paymentStatus || managerId || dateFrom || dateTo || flaggedOnly);
 
   const clearFilters = () => {
     setSearchInput("");
+    setSearch("");
     setStatus("");
     setPaymentStatus("");
+    setManagerId("");
+    setDateFrom("");
+    setDateTo("");
     setFlaggedOnly(false);
     setPage(1);
   };
@@ -454,8 +461,8 @@ export function AdminBookingsClient() {
               Every booking, <span className="text-primary italic">end to end.</span>
             </h2>
             <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground">
-              Filter across the whole marketplace by status, payment state or review flags, then open any booking for a
-              full audit view.
+              Filter across the whole marketplace by manager, event date, status, payment state or review flags, then
+              open any booking for a full audit view.
             </p>
           </div>
           <Button onClick={reload} variant="outline" disabled={loading} className="h-10 w-fit rounded-full px-4 text-sm">
@@ -517,6 +524,59 @@ export function AdminBookingsClient() {
           </select>
         </div>
 
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1.1fr_0.9fr_0.9fr]">
+          <select
+            aria-label="Filter by catering manager"
+            value={managerId}
+            onChange={(event) => {
+              setManagerId(event.target.value);
+              setPage(1);
+            }}
+            className="input-base h-11"
+          >
+            <option value="">All catering managers</option>
+            {(managers ?? []).map((manager) => (
+              <option key={manager.id} value={manager.id}>
+                {manager.businessName || manager.name}
+              </option>
+            ))}
+          </select>
+          <div>
+            <label htmlFor="admin-bookings-from" className="sr-only">
+              Event date from
+            </label>
+            <input
+              id="admin-bookings-from"
+              type="date"
+              value={dateFrom}
+              max={dateTo || undefined}
+              onChange={(event) => {
+                setDateFrom(event.target.value);
+                setPage(1);
+              }}
+              aria-label="Event date from"
+              className="input-base h-11"
+            />
+          </div>
+          <div>
+            <label htmlFor="admin-bookings-to" className="sr-only">
+              Event date to
+            </label>
+            <input
+              id="admin-bookings-to"
+              type="date"
+              value={dateTo}
+              min={dateFrom || undefined}
+              onChange={(event) => {
+                setDateTo(event.target.value);
+                setPage(1);
+              }}
+              aria-label="Event date to"
+              className="input-base h-11"
+            />
+          </div>
+        </div>
+
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -559,7 +619,7 @@ export function AdminBookingsClient() {
           title={hasFilters ? "No bookings match your filters" : "No bookings on the platform yet"}
           description={
             hasFilters
-              ? "Try widening the status or payment filter, or clearing your search."
+              ? "Try widening the manager, date, status or payment filters, or clearing your search."
               : "Customer booking requests across every catering manager will appear here."
           }
           action={
@@ -652,7 +712,12 @@ export function AdminBookingsClient() {
         </span>
       </div>
 
-      <BookingDetailsDialog bookingId={viewId} onClose={() => setViewId(null)} onFlagChange={handleFlagChange} />
+      <BookingDetailsDialog
+        key={viewId ?? "closed"}
+        bookingId={viewId}
+        onClose={() => setViewId(null)}
+        onFlagChange={handleFlagChange}
+      />
     </div>
   );
 }

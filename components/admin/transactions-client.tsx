@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -30,7 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { api } from "@/lib/api";
-import { formatCurrency, formatDateTime, humanize } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime, humanize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/types";
 
@@ -206,11 +207,24 @@ export function AdminTransactionsClient() {
     [status, search, page],
   );
 
+  const {
+    data: awaitingData,
+    loading: awaitingLoading,
+    error: awaitingError,
+    reload: reloadAwaiting,
+  } = useAsyncData(
+    () => api.admin.bookings.list({ status: "completed", paymentStatus: "unpaid", page: 1, limit: 100 }),
+    [],
+  );
+
   const summary = data?.summary;
   const transactions = data?.items ?? [];
   const total = data?.total ?? 0;
   const totalPages = data?.totalPages ?? 1;
   const hasFilters = Boolean(search || status);
+  const awaitingBookings = awaitingData?.items ?? [];
+  const awaitingTotal = awaitingData?.total ?? 0;
+  const awaitingAmount = awaitingBookings.reduce((sum, booking) => sum + (booking.totalAmount ?? 0), 0);
 
   const openDetail = (transaction: Transaction) => {
     setDetailFallback(transaction);
@@ -282,6 +296,98 @@ export function AdminTransactionsClient() {
           </>
         )}
       </div>
+
+      <section className="rounded-[1.5rem] border border-gold/40 bg-gold-soft/35 p-5 sm:p-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold tracking-[0.14em] text-[#7a4d08] uppercase">
+              <Clock className="size-3.5" /> Completed events · awaiting payment
+            </p>
+            <h3 className="mt-1 font-heading text-xl font-medium text-foreground">
+              Served events that still need a verified payment.
+            </h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              These bookings are marked completed by their manager but have no verified transaction yet. Customers pay
+              in full from their booking page — payment status can only change through the gateway.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs font-semibold text-foreground">
+            <span className="rounded-full bg-card px-3 py-1.5 shadow-xs">
+              {awaitingLoading && !awaitingData ? "Loading…" : `${awaitingTotal} awaiting`}
+            </span>
+            <span className="rounded-full bg-card px-3 py-1.5 shadow-xs">{formatCurrency(awaitingAmount)}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={reloadAwaiting}
+              disabled={awaitingLoading}
+              className="h-9 rounded-full px-3.5 text-xs"
+            >
+              <RefreshCw className={cn("size-3.5", awaitingLoading && "animate-spin")} /> Refresh
+            </Button>
+          </div>
+        </div>
+
+        {awaitingLoading && !awaitingData ? (
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            {Array.from({ length: 2 }).map((_, index) => (
+              <div key={index} className="h-20 animate-pulse rounded-2xl bg-card/70" />
+            ))}
+          </div>
+        ) : awaitingError && !awaitingData ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-card/70 px-4 py-3 text-sm text-muted-foreground">
+            <span>{awaitingError}</span>
+            <Button variant="outline" size="sm" onClick={reloadAwaiting} className="h-8 rounded-full px-3 text-xs">
+              Try again
+            </Button>
+          </div>
+        ) : awaitingBookings.length === 0 ? (
+          <p className="mt-4 flex items-center gap-2 rounded-2xl bg-card/70 px-4 py-3 text-sm text-muted-foreground">
+            <CheckCircle2 className="size-4 shrink-0 text-primary" /> No completed events are waiting on payment right
+            now.
+          </p>
+        ) : (
+          <>
+            <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {awaitingBookings.slice(0, 6).map((booking) => (
+                <li
+                  key={booking.id}
+                  className="rounded-2xl border border-gold/25 bg-card/80 px-4 py-3 text-sm"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-foreground">
+                        {booking.customer?.name ?? "Customer"}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {booking.package?.name ?? "Catering package"}
+                      </p>
+                    </div>
+                    <p className="shrink-0 font-heading text-base font-semibold text-foreground">
+                      {formatCurrency(booking.totalAmount)}
+                    </p>
+                  </div>
+                  <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.7rem] text-muted-foreground">
+                    <span>Event {formatDate(booking.eventDate)}</span>
+                    <span>{booking.manager?.businessName || booking.manager?.name || "Manager"}</span>
+                    {booking.bookingCode && <span className="font-mono">#{booking.bookingCode}</span>}
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span>
+                {awaitingTotal > awaitingBookings.length
+                  ? `Showing ${Math.min(6, awaitingBookings.length)} of ${awaitingTotal} — open booking oversight to review all.`
+                  : `${awaitingTotal} completed ${awaitingTotal === 1 ? "event" : "events"} awaiting payment.`}
+              </span>
+              <Link href="/dashboard/admin/bookings" className="font-semibold text-primary underline-offset-4 hover:underline">
+                Open booking oversight
+              </Link>
+            </div>
+          </>
+        )}
+      </section>
 
       <div className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
         <div className="grid gap-3 lg:grid-cols-[1fr_auto]">

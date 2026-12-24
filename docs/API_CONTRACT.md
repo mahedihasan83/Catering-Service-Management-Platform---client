@@ -511,8 +511,9 @@ All require `role === "admin"`.
 | `PATCH` | `/admin/customers/:id/role` | `{ role: "customer" \| "manager" \| "admin" }` | `CustomerProfile` |
 
 - Prevent an admin from demoting the last remaining admin / themselves if that would lock the platform out.
-- The client UI disables direct customer→manager promotion (use Add Manager instead), but the server remains the
-  final authority and must validate allowed transitions.
+- The client UI allows admins to change an account between `customer`, `manager` and `admin` (while blocking
+  self-change in the UI), but the server remains the final authority and must validate allowed transitions and
+  last-admin protection.
 
 `CustomerProfile`:
 
@@ -630,7 +631,7 @@ These are **not** part of the Express API but exist on the client origin:
 | `ALL` | `/api/auth/*` | BetterAuth handler (`app/api/auth/[...all]/route.ts`) with MongoDB adapter, email/password, Google OAuth (enabled only when `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` are set), and JWT plugin. |
 | `GET` | `/api/auth/token` | Issues the signed JWT used as Bearer token (provided by BetterAuth JWT plugin). |
 | `GET` | `/api/auth/jwks` | Public JWKS for Express token verification. |
-| `POST` | `/api/upload` | Multipart `file` (≤5 MB, JPEG/PNG/WebP/GIF/AVIF). Requires a signed-in BetterAuth session. Uploads to ImgBB with the server-only `IMGBB_API_KEY` and returns `{ url }`. The `ImageUpload` component also offers a paste-URL mode as fallback. |
+| `POST` | `/api/upload` | Multipart `file` (≤5 MB, JPEG/PNG/WebP/GIF/AVIF). Requires a signed-in BetterAuth session, checks the request origin, verifies magic bytes match the declared image MIME type, uploads to ImgBB with the server-only `IMGBB_API_KEY` and returns a trusted HTTPS `{ url }`. The `ImageUpload` component also offers a paste-URL mode as fallback. |
 
 ---
 
