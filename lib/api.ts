@@ -42,6 +42,11 @@ export class ApiError extends Error {
 let tokenCache: { token: string; expiresAt: number } | null = null;
 let tokenPromise: Promise<string | null> | null = null;
 let tokenGeneration = 0;
+// Avoid hitting the JWT endpoint for signed-out guests (which would log a 401
+// in the browser console). We probe the session endpoint first and cache only
+// the "no session" answer briefly.
+let guestProbeUntil = 0;
+let sessionProbePromise: Promise<boolean> | null = null;
 
 function decodeJwtExpiry(token: string): number {
   try {
@@ -60,6 +65,39 @@ export function clearTokenCache() {
   tokenGeneration += 1;
   tokenCache = null;
   tokenPromise = null;
+  guestProbeUntil = 0;
+  sessionProbePromise = null;
+}
+
+async function hasSession(): Promise<boolean> {
+  if (Date.now() < guestProbeUntil) return false;
+  if (sessionProbePromise) return sessionProbePromise;
+
+  const probe = (async () => {
+    try {
+      // This endpoint returns 200 with `null` for signed-out visitors.
+      const res = await fetch("/api/auth/get-session", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!res.ok) return false;
+      const json = (await res.json().catch(() => null)) as
+        | { user?: unknown; data?: { user?: unknown } }
+        | null;
+      const signedIn = Boolean(json?.user ?? json?.data?.user);
+      if (!signedIn) guestProbeUntil = Date.now() + 5_000;
+      return signedIn;
+    } catch {
+      return false;
+    }
+  })();
+
+  sessionProbePromise = probe;
+  probe.finally(() => {
+    if (sessionProbePromise === probe) sessionProbePromise = null;
+  });
+  return probe;
 }
 
 export async function getJwtToken(forceRefresh = false): Promise<string | null> {
@@ -73,6 +111,8 @@ export async function getJwtToken(forceRefresh = false): Promise<string | null> 
   const generation = tokenGeneration;
   const request = (async () => {
     try {
+      if (!(await hasSession())) return null;
+      if (generation !== tokenGeneration) return null;
       // Always call the Next.js host that owns BetterAuth using a same-origin path.
       const res = await fetch("/api/auth/token", {
         method: "GET",
