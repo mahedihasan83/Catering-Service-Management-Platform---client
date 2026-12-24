@@ -8,6 +8,15 @@ This repository contains the **client application** for CaterPro. It talks to a 
 (contract documented in [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). Authentication is hosted inside Next.js via
 BetterAuth (`/api/auth/*`); protected API calls are authorised with a short-lived JWT sent as `Authorization: Bearer`.
 
+## 🌐 Live URL
+
+- **Deployed client (live):** `_Add the final deployment URL here — e.g. https://caterpro-client.vercel.app_`
+- **Local development:** `http://localhost:3000`
+- **Express API server:** separate repository (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md))
+
+> Update this section with the real Vercel/Node URL after deployment. The same URL must be set as `NEXT_PUBLIC_APP_URL`
+> and `BETTER_AUTH_URL`, and registered as the Google OAuth redirect origin.
+
 ---
 
 ## ✨ What's inside
@@ -34,8 +43,13 @@ BetterAuth (`/api/auth/*`); protected API calls are authorised with a short-live
   `input: false` fields that cannot be self-assigned — only admins can promote users or create managers.
 - **Server-side route guards** on `/dashboard/**` (session check + role layout + inactive-manager redirect to
   `/unauthorized?reason=inactive`), so refreshing or deep-linking private routes is safe.
-- **Protected image upload route** (`/api/upload`) keeps the ImgBB key server-side (5 MB limit, image types); the
-  reusable `ImageUpload` component also allows pasting an image URL.
+- **Protected image upload route** (`/api/upload`) keeps the ImgBB key server-side (5 MB limit, image MIME + magic-byte
+  signature validation, same-origin check, 15s upstream timeout, trusted ImgBB host check); the reusable `ImageUpload`
+  component also allows pasting an image URL.
+- **Hardened auth & browser defaults**: BetterAuth rate limiting on email sign-in/sign-up, production-only localhost
+  trusted origins, sanitized `callbackUrl` redirects (no open redirects), JWT cache cleared on login/logout, and
+  security headers (`X-Content-Type-Options`, `X-Frame-Options`, CSP frame-ancestors, `Referrer-Policy`,
+  `Permissions-Policy`, HSTS, `poweredByHeader: false`) in `next.config.ts`.
 
 ### Customer dashboard (`/dashboard/customer`)
 - **Overview** — greeting, five stat cards, monthly spend area chart, booking status donut, recent bookings and quick
@@ -60,24 +74,30 @@ BetterAuth (`/api/auth/*`); protected API calls are authorised with a short-live
   never mark a booking paid.
 - **Events** — month-grouped agenda with scope filters (all / upcoming / ongoing / completed).
 - **Payments** — revenue summary, completed events awaiting payment and full transaction list.
+- **Events** — agenda with scope filters and direct links to update event progress from the booking detail page.
 - **Business profile** — public business fields (name, description, contact, address, cover image) plus personal
   details.
+- **Notification bell** — live updates for new requests, confirmed events, completed-unpaid follow-ups and verified
+  payments.
 
 ### Admin console (`/dashboard/admin`)
 - **Overview** — platform stats, monthly revenue chart, status distribution, top packages, recent transactions and
   shortcut tiles.
 - **Managers** — search, add manager dialog (creates an authorised account with credentials + business details),
   activate/deactivate with confirmation, and a detail dialog showing profile, packages and bookings.
-- **Customers** — search, role filter tabs, account detail dialog with booking history and a guarded role-change
-  dialog.
+- **Customers** — search, role filter tabs, account detail dialog with booking history and a role-change dialog
+  supporting customer/manager/admin transitions (self-change blocked in UI; server protects the last admin).
 - **Packages** — searchable, category/availability-filtered, paginated catalogue with visibility toggle, full edit
   dialog (including menu items), public-page link and removal.
 - **Categories** — create/edit/delete dialog with cover image upload and package counts.
-- **All bookings** — search + status/payment/flagged filters, audit detail dialog (parties, event, payment records),
-  and flag/unflag with a reason.
-- **Transactions** — summary metrics (revenue, successful, pending, failed, refunded), search + status tabs,
-  paginated ledger and gateway detail dialog with copyable transaction ID and raw response.
+- **All bookings** — search + status/payment/manager/event-date-range/flagged filters, audit detail dialog (parties,
+  event, payment records), and flag/unflag with a reason.
+- **Transactions** — summary metrics (revenue, successful, pending, failed, refunded), a dedicated “completed events
+  awaiting payment” panel, search + status tabs, paginated ledger and gateway detail dialog with copyable transaction
+  ID and raw response.
 - **Profile** — personal account settings.
+- **Notification bell** — updates for flagged bookings, new requests, completed events awaiting payment and verified
+  payments.
 
 ### Payment result pages
 - `/payment/success`, `/payment/failed`, `/payment/cancel` read the gateway's query parameters and call
@@ -91,7 +111,8 @@ BetterAuth (`/api/auth/*`); protected API calls are authorised with a short-live
   asymmetric compositions and motion-enhanced reveals.
 - Responsive mobile / tablet / desktop layouts, accessible labels/roles, focus-visible rings, reduced-clutter forms.
 - Consistent UX primitives: skeleton loaders, empty states, error-with-retry states, Sonner toasts, confirmation
-  dialogs and friendly API error messages.
+  dialogs, a real notification center (accepted/rejected/quotation/payment/status updates) and friendly API error
+  messages.
 
 ---
 
@@ -109,6 +130,32 @@ BetterAuth (`/api/auth/*`); protected API calls are authorised with a short-live
 | PDF | `jspdf` quotation generator (`lib/pdf.ts`) |
 | Icons | `lucide-react` + hand-crafted brand SVGs (X, Facebook, Instagram, LinkedIn) |
 | Dates & formatting | `date-fns`, BDT (`৳`) currency formatting |
+
+### 📦 npm packages used
+
+**Runtime dependencies** (from `package.json`): `next`, `react`, `react-dom`, `better-auth`,
+`@better-auth/mongo-adapter`, `mongodb`, `@base-ui/react`, `shadcn`, `@shadcn/react`,
+`class-variance-authority`, `motion`, `sonner`, `recharts`, `lucide-react`, `date-fns`, `jspdf`,
+`react-hook-form`, `@hookform/resolvers`, `zod`, `next-themes`, `cmdk`, `embla-carousel-react`,
+`input-otp`, `react-day-picker`, `react-resizable-panels`, `shiki`, `tw-animate-css`, `cn`.
+
+**Dev dependencies:** `typescript`, `tailwindcss`, `@tailwindcss/postcss`, `eslint`, `eslint-config-next`,
+`prettier`, `prettier-plugin-tailwindcss`, `@types/node`, `@types/react`, `@types/react-dom`.
+
+| Package | Used for |
+| --- | --- |
+| `next` 16 + `react` 19 | App Router pages, route handlers, server-side auth guards |
+| `better-auth` + `@better-auth/mongo-adapter` + `mongodb` | Email/password + Google auth, sessions, JWT plugin, MongoDB user storage |
+| `@base-ui/react` + `shadcn` + `class-variance-authority` | Accessible dialogs, menus, sheets, buttons and dashboard primitives |
+| `tailwindcss` v4 + `tw-animate-css` | Custom editorial design tokens, responsive layout, motion utilities |
+| `motion` | Page/section reveal animations |
+| `sonner` | Toast notifications for actions, errors and payment verification |
+| `recharts` | Revenue/spending area charts and status donut charts |
+| `react-hook-form` + `@hookform/resolvers` + `zod` | Client form state and schema validation |
+| `lucide-react` | UI icons (plus custom SVG social/brand icons) |
+| `jspdf` | Client-side quotation PDF export |
+| `date-fns` | Date formatting utilities |
+| `next-themes` | Forced light theme provider |
 
 ---
 
@@ -160,7 +207,9 @@ npm run dev
 - Customers self-register at `/register` (always get the `customer` role).
 - There is no public way to become a manager or admin by design. Bootstrap your first admin directly in MongoDB
   (set `user.role = "admin"` on the account you registered), then sign in and use **Admin → Managers → Add manager**
-  to create authorised catering partners. Promote additional admins from **Admin → Customers → Role** if required.
+  to create authorised catering partners. Admins can also change a customer's role to **Admin** or **Manager** from
+  **Admin → Customers → Role** (the UI blocks changing your own role; the server must also refuse demoting the last
+  remaining admin).
 
 ---
 
@@ -207,6 +256,7 @@ components/
 
 lib/
   api.ts                      Typed API client, JWT cache, upload helper
+  security.ts                 Safe callback-URL sanitizer + image magic-byte detector
   auth.ts, auth-client.ts, session.ts
   validations.ts              Zod schemas shared by forms
   format.ts                   Currency, dates, status labels/styles, food categories, next-status map
