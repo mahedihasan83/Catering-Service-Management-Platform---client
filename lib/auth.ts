@@ -3,6 +3,8 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
+import { randomBytes } from "node:crypto";
+import dns from "node:dns";
 
 const mongoUri = process.env.MONGODB_URI;
 const authSecret = process.env.BETTER_AUTH_SECRET;
@@ -15,12 +17,36 @@ if (!authSecret) {
   throw new Error("BETTER_AUTH_SECRET is missing. Add it to your .env file (see .env.example).");
 }
 
+// Windows/local setups sometimes expose a loopback-only DNS resolver (127.0.0.1)
+// that refuses the SRV lookup required by `mongodb+srv://` URIs. Use public
+// resolvers only in that case so Atlas connections can succeed.
+if (mongoUri.startsWith("mongodb+srv://")) {
+  const servers = dns.getServers();
+  if (servers.length === 0 || servers.every((server) => server === "127.0.0.1" || server === "::1")) {
+    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  }
+}
+
 // Re-use the MongoClient across Next.js hot reloads in development
 const globalForAuth = globalThis as unknown as { __caterproMongo?: MongoClient };
 const mongoClient = globalForAuth.__caterproMongo ?? new MongoClient(mongoUri);
 if (process.env.NODE_ENV !== "production") globalForAuth.__caterproMongo = mongoClient;
 
-const db = mongoClient.db();
+// Use the database named in MONGODB_URI (e.g. .../caterpro). Atlas SRV URIs copied
+// without a database name would otherwise fall back to the shared "test" database,
+// so default to the CaterPro database used by the Express API.
+function resolveDatabaseName(uri: string): string {
+  try {
+    const path = new URL(uri).pathname.replace(/^\/+/, "");
+    const fromUri = path.split("/")[0];
+    if (fromUri) return decodeURIComponent(fromUri);
+  } catch {
+    // fall through to default
+  }
+  return "caterpro";
+}
+
+const db = mongoClient.db(resolveDatabaseName(mongoUri));
 
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -83,6 +109,21 @@ export const auth = betterAuth({
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // refresh session once a day
+  },
+  advanced: {
+    database: {
+      // Match the Express API's BetterAuth setup: plain 32-char hex ids so the
+      // server can look up `user._id` from the JWT `sub` claim.
+      generateId: () => randomBytes(16).toString("hex"),
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Defence in depth: every sign-up starts as an active customer.
+        before: async (user) => ({ data: { ...user, role: "customer", isActive: true } }),
+      },
+    },
   },
   rateLimit: {
     enabled: true,
