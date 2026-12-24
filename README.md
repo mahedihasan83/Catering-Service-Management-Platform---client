@@ -179,7 +179,7 @@ Fill in the variables below. Only `NEXT_PUBLIC_*` values reach the browser.
 | `NEXT_PUBLIC_APP_URL` | Client (public) | ✅ | Public URL of this Next.js app (e.g. `http://localhost:3000`). Used for auth callbacks, uploads, metadata and PDFs. |
 | `BETTER_AUTH_URL` | Server | ✅ | Base URL BetterAuth issues sessions/tokens for. Must equal the deployed client URL (no trailing slash). |
 | `BETTER_AUTH_SECRET` | Server | ✅ | 32+ character random secret for signing sessions/JWTs (`openssl rand -hex 32`). |
-| `MONGODB_URI` | Server | ✅ | MongoDB connection string for BetterAuth collections (`users`, `sessions`, `accounts`, `jwks`). |
+| `MONGODB_URI` | Server | ✅ | MongoDB connection string for BetterAuth (`user`, `session`, `account`, `jwks`). If the URI has no database path (common with Atlas `mongodb+srv://…/`), the client uses **`caterpro`** — the same database as the Express API. |
 | `GOOGLE_CLIENT_ID` | Server | optional | Google OAuth client ID. Google sign-in is enabled only when both Google values are present. |
 | `GOOGLE_CLIENT_SECRET` | Server | optional | Google OAuth client secret. |
 | `NEXT_PUBLIC_API_URL` | Client (public) | ✅ | Base URL of the Express API (no trailing slash, no `/api` suffix), e.g. `http://localhost:5000`. |
