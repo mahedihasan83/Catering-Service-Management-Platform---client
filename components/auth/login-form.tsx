@@ -10,10 +10,12 @@ import { toast } from "sonner";
 
 import { AuthError, GoogleIcon } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
+import { clearTokenCache } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/format";
 import { loginSchema, type LoginValues } from "@/lib/validations";
 import { getDashboardPath } from "@/lib/dashboard";
+import { sanitizeCallbackUrl } from "@/lib/security";
 
 function friendlyAuthError(message?: string): string {
   const lower = (message ?? "").toLowerCase();
@@ -45,8 +47,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
     mode: "onTouched",
   });
 
-  const safeCallback =
-    callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : undefined;
+  const safeCallback = sanitizeCallbackUrl(callbackUrl);
 
   const onSubmit = async (values: LoginValues) => {
     setFormError(null);
@@ -62,6 +63,8 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
         return;
       }
 
+      // Drop any JWT cached for a previous account before loading the new profile.
+      clearTokenCache();
       const session = await authClient.getSession();
       const role = session.data?.user?.role ?? "customer";
       const destination = role === "customer" && safeCallback ? safeCallback : getDashboardPath(role);

@@ -21,7 +21,6 @@ import type {
 } from "@/types";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000").replace(/\/+$/, "");
-const AUTH_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "");
 
 export class ApiError extends Error {
   status: number;
@@ -41,13 +40,16 @@ export class ApiError extends Error {
 // The Express server verifies it against BetterAuth's JWKS endpoint.
 
 let tokenCache: { token: string; expiresAt: number } | null = null;
+let tokenPromise: Promise<string | null> | null = null;
+let tokenGeneration = 0;
 
 function decodeJwtExpiry(token: string): number {
   try {
     const payload = token.split(".")[1];
     if (!payload) return Date.now() + 10 * 60 * 1000;
     const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
-    const decoded = JSON.parse(atob(normalized)) as { exp?: number };
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+    const decoded = JSON.parse(atob(padded)) as { exp?: number };
     return decoded.exp ? decoded.exp * 1000 : Date.now() + 10 * 60 * 1000;
   } catch {
     return Date.now() + 10 * 60 * 1000;
@@ -55,29 +57,47 @@ function decodeJwtExpiry(token: string): number {
 }
 
 export function clearTokenCache() {
+  tokenGeneration += 1;
   tokenCache = null;
+  tokenPromise = null;
 }
 
 export async function getJwtToken(forceRefresh = false): Promise<string | null> {
   if (!forceRefresh && tokenCache && tokenCache.expiresAt - 30_000 > Date.now()) {
     return tokenCache.token;
   }
-
-  try {
-    const res = await fetch(`${AUTH_URL}/api/auth/token`, {
-      method: "GET",
-      credentials: "include",
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { token?: string; data?: { token?: string } };
-    const token = json.token ?? json.data?.token ?? null;
-    if (!token) return null;
-    tokenCache = { token, expiresAt: decodeJwtExpiry(token) };
-    return token;
-  } catch {
-    return null;
+  if (!forceRefresh && tokenPromise) {
+    return tokenPromise;
   }
+
+  const generation = tokenGeneration;
+  const request = (async () => {
+    try {
+      // Always call the Next.js host that owns BetterAuth using a same-origin path.
+      const res = await fetch("/api/auth/token", {
+        method: "GET",
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!res.ok) return null;
+      const json = (await res.json()) as { token?: string; data?: { token?: string } };
+      const token = json.token ?? json.data?.token ?? null;
+      if (!token) return null;
+      // A logout/login may have happened while this request was in flight.
+      if (generation !== tokenGeneration) return null;
+      tokenCache = { token, expiresAt: decodeJwtExpiry(token) };
+      return token;
+    } catch {
+      return null;
+    }
+  })();
+
+  if (forceRefresh) return request;
+
+  tokenPromise = request.finally(() => {
+    if (generation === tokenGeneration) tokenPromise = null;
+  });
+  return tokenPromise;
 }
 
 // ── Core request helper ──────────────────────────────────────────────────────
@@ -175,7 +195,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   if (res.status === 401 && auth !== "none") {
     clearTokenCache();
     const freshToken = await getJwtToken(true);
-    if (freshToken) res = await execute(true);
+    if (freshToken) res = await execute(false);
   }
 
   const raw = await parseBody(res);
@@ -399,7 +419,7 @@ export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData();
   formData.append("file", file);
   // Uploads go through the Next.js route handler so the ImgBB key never reaches the browser
-  const res = await fetch(`${AUTH_URL}/api/upload`, {
+  const res = await fetch("/api/upload", {
     method: "POST",
     body: formData,
     credentials: "include",

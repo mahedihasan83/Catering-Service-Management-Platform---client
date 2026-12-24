@@ -10,8 +10,10 @@ import { toast } from "sonner";
 
 import { AuthError, GoogleIcon } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
+import { clearTokenCache } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/format";
+import { sanitizeCallbackUrl } from "@/lib/security";
 import { registerSchema, type RegisterValues } from "@/lib/validations";
 
 function friendlySignUpError(message?: string): string {
@@ -49,8 +51,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
     { label: "Contains a number", ok: /\d/.test(password) },
   ];
 
-  const safeCallback =
-    callbackUrl && callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : undefined;
+  const safeCallback = sanitizeCallbackUrl(callbackUrl);
 
   const onSubmit = async (values: RegisterValues) => {
     setFormError(null);
@@ -67,6 +68,7 @@ export function RegisterForm({ callbackUrl }: { callbackUrl?: string }) {
         return;
       }
 
+      clearTokenCache();
       toast.success("Welcome to CaterPro!", {
         description: "Your customer account is ready. Explore packages and request your first booking.",
       });

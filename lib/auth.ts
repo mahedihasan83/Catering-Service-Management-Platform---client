@@ -24,11 +24,12 @@ const db = mongoClient.db();
 
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
+const localOrigins =
+  process.env.NODE_ENV === "production" ? [] : ["http://localhost:3000", "http://127.0.0.1:3000"];
+
 const trustedOrigins = Array.from(
   new Set(
-    [baseUrl, process.env.NEXT_PUBLIC_APP_URL, "http://localhost:3000", "http://127.0.0.1:3000"].filter(
-      (origin): origin is string => Boolean(origin),
-    ),
+    [baseUrl, process.env.NEXT_PUBLIC_APP_URL, ...localOrigins].filter((origin): origin is string => Boolean(origin)),
   ),
 );
 
@@ -82,6 +83,16 @@ export const auth = betterAuth({
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // refresh session once a day
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 8 },
+      "/sign-up/email": { window: 60, max: 5 },
+      "/forget-password": { window: 300, max: 5 },
+    },
   },
   plugins: [
     jwt({

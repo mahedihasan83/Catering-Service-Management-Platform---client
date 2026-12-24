@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { clearTokenCache } from "@/lib/api";
 import { authClient, useSession } from "@/lib/auth-client";
 import { ROLE_LABELS, getErrorMessage } from "@/lib/format";
 import { getDashboardPath } from "@/lib/dashboard";
@@ -60,6 +61,7 @@ export function Navbar() {
   }, [pathname]);
 
   const handleLogout = async () => {
+    clearTokenCache();
     try {
       await authClient.signOut();
       toast.success("You have been signed out");
