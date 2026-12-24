@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import {
   AlertTriangle,
   ArrowRight,
@@ -61,6 +62,7 @@ export function PaymentResultClient({ kind }: { kind: PaymentResultKind }) {
 function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
   const searchParams = useSearchParams();
   const [attempt, setAttempt] = useState(0);
+  const paidToastShown = useRef(false);
 
   const params = useMemo(() => {
     const out: Record<string, string> = {};
@@ -96,6 +98,12 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
 
       if (paid) {
         setVerification({ phase: "paid", booking, message: result.message ?? null, error: null });
+        if (!paidToastShown.current) {
+          paidToastShown.current = true;
+          toast.success("Payment verified successfully", {
+            description: "Your receipt is available in your payment history.",
+          });
+        }
         return;
       }
 

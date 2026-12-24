@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Bell,
   Building2,
   CalendarCheck,
   CalendarRange,
@@ -27,6 +26,7 @@ import {
 import { toast } from "sonner";
 
 import { AssistantWidget } from "@/components/ai/assistant-widget";
+import { NotificationsMenu } from "@/components/dashboard/notifications-menu";
 import { Logo, LogoMark } from "@/components/logo";
 import { UserAvatar } from "@/components/user-avatar";
 import {
@@ -113,9 +113,9 @@ export function DashboardShell({
     [...navItems].reverse().find((item) => isActive(item)) ?? navItems[0];
 
   const handleLogout = async () => {
+    clearTokenCache();
     try {
       await authClient.signOut();
-      clearTokenCache();
       toast.success("You have been signed out");
       router.push("/");
       router.refresh();
@@ -234,14 +234,7 @@ export function DashboardShell({
             <Store className="size-3.5" /> Browse site
           </Link>
 
-          <button
-            type="button"
-            aria-label="Notifications"
-            onClick={() => toast.info("You're all caught up", { description: "No new notifications right now." })}
-            className="relative inline-flex size-10 items-center justify-center rounded-full border border-border/80 bg-card text-foreground/70 transition hover:border-primary/30 hover:text-primary"
-          >
-            <Bell className="size-4" />
-          </button>
+          <NotificationsMenu role={user.role} />
 
           <DropdownMenu>
             <DropdownMenuTrigger
