@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata } from "next"
+import Link from "next/link"
 import {
   ArrowRight,
   BadgeCheck,
@@ -9,20 +9,20 @@ import {
   ShieldCheck,
   Sparkles,
   Timer,
-} from "lucide-react";
+} from "lucide-react"
 
-import { HowItWorks } from "@/components/home/how-it-works";
-import { PageHero } from "@/components/site/page-hero";
-import { Reveal } from "@/components/site/reveal";
-import { SafeImage } from "@/components/site/safe-image";
-import { SectionHeading } from "@/components/site/section-heading";
-import { IMAGES } from "@/lib/site-data";
+import { HowItWorks } from "@/components/home/how-it-works"
+import { PageHero } from "@/components/site/page-hero"
+import { Reveal } from "@/components/site/reveal"
+import { SafeImage } from "@/components/site/safe-image"
+import { SectionHeading } from "@/components/site/section-heading"
+import { IMAGES } from "@/lib/site-data"
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
     "Learn how CaterPro connects hosts with verified catering businesses through transparent pricing, organized bookings and pay-after-service payments.",
-};
+}
 
 const VALUES = [
   {
@@ -40,7 +40,7 @@ const VALUES = [
     title: "Local kitchens, elevated",
     text: "We help neighbourhood caterers and boutique catering houses present their craft with the polish it deserves.",
   },
-];
+]
 
 const FAQS = [
   {
@@ -78,7 +78,7 @@ const FAQS = [
     answer:
       "You can add special instructions — dietary needs, serving time or menu preferences — when requesting a booking. The catering manager will review them and confirm what's possible before accepting.",
   },
-];
+]
 
 export default function AboutPage() {
   return (
@@ -88,36 +88,48 @@ export default function AboutPage() {
         crumbs={[{ label: "Home", href: "/" }, { label: "About Us" }]}
         title={
           <>
-            Food brings people together. <span className="text-primary italic">We make the table easier.</span>
+            Food brings people together.{" "}
+            <span className="text-primary italic">
+              We make the table easier.
+            </span>
           </>
         }
         description="CaterPro is an online catering service management platform that connects hosts with verified catering businesses — bringing discovery, booking coordination and secure post-service payment into one calm, organised place."
       />
 
-      
       <section className="py-20 lg:py-24">
         <div className="container-x grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <Reveal>
             <span className="eyebrow">
-              <span className="inline-block h-px w-6 bg-gold" aria-hidden="true" /> Our story
+              <span
+                className="inline-block h-px w-6 bg-gold"
+                aria-hidden="true"
+              />{" "}
+              Our story
             </span>
             <h2 className="mt-3 text-3xl leading-[1.12] font-medium text-foreground sm:text-4xl">
-              Booking catering shouldn&apos;t feel like <span className="text-primary italic">a second job.</span>
+              Booking catering shouldn&apos;t feel like{" "}
+              <span className="text-primary italic">a second job.</span>
             </h2>
             <div className="mt-5 space-y-4 text-base leading-relaxed text-muted-foreground">
               <p>
-                Planning a wedding, a birthday, a corporate lunch or a family gathering already takes enough time.
-                Chasing multiple caterers for menus, comparing prices over phone calls and agreeing on payments
-                makes it harder than it should be.
+                Planning a wedding, a birthday, a corporate lunch or a family
+                gathering already takes enough time. Chasing multiple caterers
+                for menus, comparing prices over phone calls and agreeing on
+                payments makes it harder than it should be.
               </p>
               <p>
-                CaterPro was built to change that. Hosts explore curated packages with complete menus and fixed
-                per-person prices. They submit event requests in one place, while catering businesses manage
-                requests, preparations and payments from a dedicated dashboard.
+                CaterPro was built to change that. Hosts explore curated
+                packages with complete menus and fixed per-person prices. They
+                submit event requests in one place, while catering businesses
+                manage requests, preparations and payments from a dedicated
+                dashboard.
               </p>
               <p>
-                And because trust matters, customers pay the full amount only after the event has been served and
-                marked completed. No advance, no haggling — just a great meal and a clear record of it.
+                And because trust matters, customers pay the full amount only
+                after the event has been served and marked completed. No
+                advance, no haggling — just a great meal and a clear record of
+                it.
               </p>
             </div>
 
@@ -150,9 +162,12 @@ export default function AboutPage() {
               <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                 <ChefHat className="size-5" />
               </span>
-              <p className="mt-3 font-heading text-2xl leading-none font-semibold text-foreground">3 roles.</p>
+              <p className="mt-3 font-heading text-2xl leading-none font-semibold text-foreground">
+                3 roles.
+              </p>
               <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                Customers, Catering Managers and Admins — each with their own focused dashboard.
+                Customers, Catering Managers and Admins — each with their own
+                focused dashboard.
               </p>
             </div>
           </Reveal>
@@ -161,7 +176,6 @@ export default function AboutPage() {
 
       <HowItWorks />
 
-      
       <section className="py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
@@ -170,7 +184,8 @@ export default function AboutPage() {
               eyebrow="What we believe"
               title={
                 <>
-                  A platform built on <span className="text-primary italic">hospitality.</span>
+                  A platform built on{" "}
+                  <span className="text-primary italic">hospitality.</span>
                 </>
               }
               description="The best events are the ones where hosts get to be guests too. Everything we build serves that idea."
@@ -183,8 +198,12 @@ export default function AboutPage() {
                   <span className="flex size-12 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground">
                     <value.icon className="size-5" />
                   </span>
-                  <h3 className="mt-5 font-heading text-2xl font-medium text-foreground">{value.title}</h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">{value.text}</p>
+                  <h3 className="mt-5 font-heading text-2xl font-medium text-foreground">
+                    {value.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                    {value.text}
+                  </p>
                 </div>
               </Reveal>
             ))}
@@ -192,15 +211,20 @@ export default function AboutPage() {
         </div>
       </section>
 
-      
-      <section id="partners" className="scroll-mt-24 border-y border-border/70 bg-secondary/40 py-20 lg:py-24">
+      <section
+        id="partners"
+        className="scroll-mt-24 border-y border-border/70 bg-secondary/40 py-20 lg:py-24"
+      >
         <div className="container-x grid items-center gap-10 lg:grid-cols-[1fr_0.9fr]">
           <Reveal>
             <SectionHeading
               eyebrow="For catering businesses"
               title={
                 <>
-                  A calmer kitchen starts with <span className="text-primary italic">organised bookings.</span>
+                  A calmer kitchen starts with{" "}
+                  <span className="text-primary italic">
+                    organised bookings.
+                  </span>
                 </>
               }
               description="CaterPro gives catering managers one dashboard for packages, menus, incoming requests, event progress and payments — without the chaos of scattered messages."
@@ -229,18 +253,34 @@ export default function AboutPage() {
               </p>
               <ol className="mt-4 space-y-4">
                 {[
-                  { title: "Apply", text: "Send us your business name, contact details and a short description of your services." },
-                  { title: "Verification", text: "Our admin team reviews your application and confirms your kitchen details." },
-                  { title: "Account issued", text: "An approved Catering Manager account is created for you by the admin." },
-                  { title: "Go live", text: "Publish your packages and full menus, then start accepting booking requests." },
+                  {
+                    title: "Apply",
+                    text: "Send us your business name, contact details and a short description of your services.",
+                  },
+                  {
+                    title: "Verification",
+                    text: "Our admin team reviews your application and confirms your kitchen details.",
+                  },
+                  {
+                    title: "Account issued",
+                    text: "An approved Catering Manager account is created for you by the admin.",
+                  },
+                  {
+                    title: "Go live",
+                    text: "Publish your packages and full menus, then start accepting booking requests.",
+                  },
                 ].map((step, index) => (
                   <li key={step.title} className="flex gap-4">
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                       {index + 1}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-foreground">{step.title}</p>
-                      <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                      <p className="text-sm font-semibold text-foreground">
+                        {step.title}
+                      </p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+                        {step.text}
+                      </p>
                     </div>
                   </li>
                 ))}
@@ -250,7 +290,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      
       <section id="faq" className="scroll-mt-24 py-20 lg:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <Reveal>
@@ -258,14 +297,18 @@ export default function AboutPage() {
               eyebrow="Frequently asked"
               title={
                 <>
-                  Questions, <span className="text-primary italic">answered.</span>
+                  Questions,{" "}
+                  <span className="text-primary italic">answered.</span>
                 </>
               }
               description="Everything you might want to know before requesting a catering package on CaterPro."
             />
             <div className="mt-6 rounded-2xl border border-border/80 bg-card p-5 text-sm text-muted-foreground">
               Still unsure about something?{" "}
-              <Link href="/contact" className="font-semibold text-primary underline-offset-4 hover:underline">
+              <Link
+                href="/contact"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
                 Talk to our team
               </Link>{" "}
               or ask the CaterPro Assistant in the corner of your screen.
@@ -282,12 +325,22 @@ export default function AboutPage() {
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-[0.95rem] font-semibold text-foreground [&::-webkit-details-marker]:hidden">
                     {faq.question}
                     <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-primary transition group-open:rotate-45">
-                      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="size-3.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                      >
                         <path d="M12 5v14M5 12h14" />
                       </svg>
                     </span>
                   </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    {faq.answer}
+                  </p>
                 </details>
               ))}
             </div>
@@ -295,5 +348,5 @@ export default function AboutPage() {
         </div>
       </section>
     </>
-  );
+  )
 }
