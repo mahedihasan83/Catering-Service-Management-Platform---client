@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronLeft,
@@ -64,16 +64,59 @@ export function PackageExplorer() {
     setMaxInput(urlMax);
   }, [urlMin, urlMax]);
 
+  // Keep an up-to-date copy of the intended query string so multiple filter
+  // changes made while Next.js is still navigating cannot overwrite each other
+  // with a stale `searchParams` snapshot.
+  const currentSearchString = searchParams.toString();
+  const paramsRef = useRef<URLSearchParams | null>(null);
+  const lastRequestedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      paramsRef.current = null;
+      lastRequestedRef.current = null;
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    // Our own navigation is still in flight (or an intermediate URL from it
+    // arrived) — keep the accumulator ref, it already has the newest filters.
+    if (lastRequestedRef.current !== null) {
+      if (currentSearchString === lastRequestedRef.current) {
+        lastRequestedRef.current = null;
+      }
+      return;
+    }
+    if ((paramsRef.current?.toString() ?? "") !== currentSearchString) {
+      paramsRef.current = new URLSearchParams(currentSearchString);
+    }
+  }, [currentSearchString]);
+
   const updateParams = (updates: Record<string, string | null>, resetPage = true) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const base = paramsRef.current ?? new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(base.toString());
     for (const [key, value] of Object.entries(updates)) {
       if (value === null || value === "") params.delete(key);
       else params.set(key, value);
     }
     if (resetPage) params.delete("page");
     const qs = params.toString();
+    paramsRef.current = new URLSearchParams(params.toString());
+    lastRequestedRef.current = qs;
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
+
+  // While clearing filters, ignore the debounced sync effects so they cannot
+  // re-apply stale URL params after `clearFilters()` navigates to the clean URL.
+  const clearingRef = useRef(false);
+
+  useEffect(() => {
+    if (clearingRef.current && !urlQ && !urlCategory && !urlMin && !urlMax && urlSort === "newest" && urlPage === 1) {
+      clearingRef.current = false;
+    }
+  }, [urlQ, urlCategory, urlMin, urlMax, urlSort, urlPage]);
 
   // Debounced search → URL
   useEffect(() => {
@@ -82,6 +125,7 @@ export function PackageExplorer() {
   }, [searchInput]);
 
   useEffect(() => {
+    if (clearingRef.current) return;
     if (debouncedSearch !== urlQ) {
       updateParams({ q: debouncedSearch || null });
     }
@@ -91,6 +135,7 @@ export function PackageExplorer() {
   // Debounced price range → URL
   useEffect(() => {
     const timer = setTimeout(() => {
+      if (clearingRef.current) return;
       const normalizedMin = minInput.trim() === "" ? "" : String(Math.max(0, Number(minInput) || 0));
       const normalizedMax = maxInput.trim() === "" ? "" : String(Math.max(0, Number(maxInput) || 0));
       if (normalizedMin !== urlMin || normalizedMax !== urlMax) {
@@ -170,6 +215,9 @@ export function PackageExplorer() {
   const hasFilters = Boolean(urlQ || urlCategory || urlMin || urlMax || (urlSort && urlSort !== "newest"));
 
   const clearFilters = () => {
+    clearingRef.current = true;
+    paramsRef.current = new URLSearchParams();
+    lastRequestedRef.current = "";
     setSearchInput("");
     setDebouncedSearch("");
     setMinInput("");
