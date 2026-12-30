@@ -180,7 +180,7 @@ export default function AboutPage() {
             {VALUES.map((value, index) => (
               <Reveal key={value.title} delay={index * 0.08}>
                 <div className="flex h-full flex-col rounded-[1.6rem] border border-border/80 bg-card p-7 transition hover:-translate-y-1 hover:border-primary/25 hover:shadow-[0_24px_48px_-32px_rgba(24,45,35,0.5)]">
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-gold-soft text-[#7a4d08]">
+                  <span className="flex size-12 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground">
                     <value.icon className="size-5" />
                   </span>
                   <h3 className="mt-5 font-heading text-2xl font-medium text-foreground">{value.title}</h3>

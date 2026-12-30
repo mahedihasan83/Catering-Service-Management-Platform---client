@@ -154,7 +154,7 @@ export function Hero() {
               transition={{ delay: 0.65, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="absolute top-10 -left-2 flex items-center gap-3 rounded-2xl border border-border/70 bg-card/95 px-4 py-3 shadow-[0_22px_45px_-25px_rgba(24,45,35,0.55)] backdrop-blur sm:top-16 sm:-left-4"
             >
-              <span className="flex size-10 items-center justify-center rounded-xl bg-[#e3efe8] text-primary">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
                 <CalendarCheck className="size-5" />
               </span>
               <div>

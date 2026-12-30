@@ -369,8 +369,8 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
                     className={cn(
                       "flex size-12 shrink-0 items-center justify-center rounded-2xl",
                       booking.paymentStatus === "paid"
-                        ? "bg-[#14532d] text-white"
-                        : "bg-gold-soft text-[#7a4d08]",
+                        ? "bg-sidebar text-white"
+                        : "bg-gold-soft text-gold-foreground",
                     )}
                   >
                     {booking.paymentStatus === "paid" ? (

@@ -269,7 +269,7 @@ export function ManagerOverviewClient() {
           <section className="rounded-[1.5rem] border border-gold/35 bg-gradient-to-br from-gold-soft/50 to-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[0.66rem] font-semibold tracking-[0.14em] text-[#7a4d08] uppercase">
+                <p className="text-[0.66rem] font-semibold tracking-[0.14em] text-gold-foreground uppercase">
                   Awaiting customer payment
                 </p>
                 <h3 className="mt-1 font-heading text-xl font-medium text-foreground">Completed, not yet paid</h3>
@@ -316,7 +316,7 @@ export function ManagerOverviewClient() {
                 </ul>
               )}
             </div>
-            <p className="mt-3 text-[0.7rem] leading-relaxed text-[#7a4d08]/80">
+            <p className="mt-3 text-[0.7rem] leading-relaxed text-gold-foreground/80">
               Managers can never mark a booking as paid — the payment gateway and server verification handle it.
             </p>
           </section>

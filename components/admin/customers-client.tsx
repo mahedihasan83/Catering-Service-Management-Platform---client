@@ -47,8 +47,8 @@ const ROLE_FILTERS: Array<{ value: string; label: string }> = [
 
 const ROLE_STYLES: Record<Role, string> = {
   customer: "bg-secondary text-primary",
-  manager: "bg-gold-soft text-[#7a4d08]",
-  admin: "bg-[#1f4d3a] text-white",
+  manager: "bg-gold-soft text-gold-foreground",
+  admin: "bg-primary text-primary-foreground",
 };
 
 const ROLE_DESCRIPTIONS: Record<Role, string> = {

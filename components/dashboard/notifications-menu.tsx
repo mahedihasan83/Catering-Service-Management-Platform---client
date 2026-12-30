@@ -55,7 +55,7 @@ function customerNotification(booking: Booking): NotificationItem {
         time: eventTime(booking),
         href,
         icon: CheckCircle2,
-        tone: "bg-[#dff1e6] text-[#14532d]",
+        tone: "bg-success/15 text-success",
       };
     case "preparation":
       return {
@@ -106,7 +106,7 @@ function customerNotification(booking: Booking): NotificationItem {
           time: booking.payment?.paidAt ?? eventTime(booking),
           href,
           icon: CheckCircle2,
-          tone: "bg-[#dff1e6] text-[#14532d]",
+          tone: "bg-success/15 text-success",
         };
       }
       if (booking.paymentStatus === "failed") {
@@ -138,7 +138,7 @@ function customerNotification(booking: Booking): NotificationItem {
         time: eventTime(booking),
         href,
         icon: CreditCard,
-        tone: "bg-gold-soft text-[#7a4d08]",
+        tone: "bg-gold-soft text-gold-foreground",
       };
     }
     default:
@@ -149,7 +149,7 @@ function customerNotification(booking: Booking): NotificationItem {
         time: booking.createdAt,
         href,
         icon: Clock,
-        tone: "bg-gold-soft text-[#7a4d08]",
+        tone: "bg-gold-soft text-gold-foreground",
       };
   }
 }
@@ -169,7 +169,7 @@ function managerNotification(booking: Booking): NotificationItem | null {
         time: booking.createdAt,
         href,
         icon: CalendarCheck,
-        tone: "bg-gold-soft text-[#7a4d08]",
+        tone: "bg-gold-soft text-gold-foreground",
       };
     case "confirmed":
     case "preparation":
@@ -207,7 +207,7 @@ function managerNotification(booking: Booking): NotificationItem | null {
           time: booking.payment?.paidAt ?? eventTime(booking),
           href,
           icon: CheckCircle2,
-          tone: "bg-[#dff1e6] text-[#14532d]",
+          tone: "bg-success/15 text-success",
         };
       }
       if (booking.paymentStatus === "failed") {
@@ -228,7 +228,7 @@ function managerNotification(booking: Booking): NotificationItem | null {
         time: eventTime(booking),
         href,
         icon: CreditCard,
-        tone: "bg-gold-soft text-[#7a4d08]",
+        tone: "bg-gold-soft text-gold-foreground",
       };
     }
     default:
@@ -263,7 +263,7 @@ function adminNotification(booking: Booking): NotificationItem | null {
         time: booking.createdAt,
         href,
         icon: CalendarCheck,
-        tone: "bg-gold-soft text-[#7a4d08]",
+        tone: "bg-gold-soft text-gold-foreground",
       };
     case "completed": {
       if (booking.paymentStatus === "paid") {
@@ -274,7 +274,7 @@ function adminNotification(booking: Booking): NotificationItem | null {
           time: booking.payment?.paidAt ?? eventTime(booking),
           href,
           icon: CheckCircle2,
-          tone: "bg-[#dff1e6] text-[#14532d]",
+          tone: "bg-success/15 text-success",
         };
       }
       if (booking.paymentStatus === "failed") {
@@ -295,7 +295,7 @@ function adminNotification(booking: Booking): NotificationItem | null {
         time: eventTime(booking),
         href,
         icon: CreditCard,
-        tone: "bg-gold-soft text-[#7a4d08]",
+        tone: "bg-gold-soft text-gold-foreground",
       };
     }
     case "cancelled":

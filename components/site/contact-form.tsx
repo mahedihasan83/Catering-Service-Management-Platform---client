@@ -62,7 +62,7 @@ export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
   if (sent) {
     return (
       <div className="flex flex-col items-center rounded-[1.8rem] border border-border/80 bg-card px-6 py-14 text-center shadow-[0_24px_55px_-40px_rgba(24,45,35,0.55)]">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-[#dff1e6] text-[#14532d]">
+        <span className="flex size-14 items-center justify-center rounded-2xl bg-success/15 text-success">
           <CheckCircle2 className="size-7" />
         </span>
         <h2 className="mt-5 font-heading text-3xl font-medium text-foreground">Thank you, {values.name.split(" ")[0]}.</h2>
@@ -228,7 +228,7 @@ export function ContactInfoCards() {
         },
       ].map((item) => (
         <div key={item.label} className="flex gap-4 rounded-[1.4rem] border border-border/80 bg-card p-5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-[#7a4d08]">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground">
             <item.icon className="size-5" />
           </span>
           <div className="min-w-0">

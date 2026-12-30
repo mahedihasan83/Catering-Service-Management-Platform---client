@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import { AssistantWidget } from "@/components/ai/assistant-widget";
 import { NotificationsMenu } from "@/components/dashboard/notifications-menu";
 import { Logo, LogoMark } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-provider";
 import { UserAvatar } from "@/components/user-avatar";
 import {
   DropdownMenu,
@@ -185,7 +186,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-svh bg-[#f5f1e7]">
+    <div className="min-h-svh bg-background">
       {/* Fixed desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[17.5rem] overflow-hidden bg-sidebar text-sidebar-foreground lg:block">
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
@@ -234,6 +235,8 @@ export function DashboardShell({
             <Store className="size-3.5" /> Browse site
           </Link>
 
+          <ThemeToggle />
+
           <NotificationsMenu role={user.role} />
 
           <DropdownMenu>
@@ -249,7 +252,7 @@ export function DashboardShell({
               <DropdownMenuLabel className="px-2 py-2">
                 <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
                 <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
-                <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-[#7a4d08] uppercase">
+                <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-gold-foreground uppercase">
                   <ShieldCheck className="size-3" />
                   {ROLE_LABELS[user.role]}
                 </span>

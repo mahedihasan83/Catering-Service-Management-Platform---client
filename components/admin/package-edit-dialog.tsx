@@ -277,14 +277,14 @@ export function AdminPackageEditDialog({
                 <span className="block text-sm font-semibold text-foreground">Featured package</span>
                 <span className="text-xs text-muted-foreground">Highlight on the homepage.</span>
               </span>
-              <input type="checkbox" className="size-4 accent-[#1f4d3a]" {...register("isFeatured")} />
+              <input type="checkbox" className="size-4 accent-primary" {...register("isFeatured")} />
             </label>
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-secondary/40 px-4 py-3">
               <span>
                 <span className="block text-sm font-semibold text-foreground">Accepting bookings</span>
                 <span className="text-xs text-muted-foreground">Customers can request this package.</span>
               </span>
-              <input type="checkbox" className="size-4 accent-[#1f4d3a]" {...register("isAvailable")} />
+              <input type="checkbox" className="size-4 accent-primary" {...register("isAvailable")} />
             </label>
           </div>
 

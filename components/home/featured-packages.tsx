@@ -58,7 +58,7 @@ export function FeaturedPackages() {
             </div>
           ) : packages.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-[1.8rem] border border-dashed border-border bg-card/60 px-6 py-16 text-center">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-gold-soft text-[#7a4d08]">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground">
                 <UtensilsCrossed className="size-5" />
               </span>
               <h3 className="mt-4 font-heading text-2xl font-medium">New menus are being prepared</h3>

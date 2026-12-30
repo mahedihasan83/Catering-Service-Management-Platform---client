@@ -233,7 +233,7 @@ function PackageDetails({
                       <div>
                         <div className="flex items-center gap-3">
                           <h3 className="font-heading text-xl font-medium text-foreground">{group.category}</h3>
-                          <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[0.68rem] font-semibold text-[#7a4d08]">
+                          <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[0.68rem] font-semibold text-gold-foreground">
                             {group.items.length}
                           </span>
                           <span className="h-px flex-1 bg-border" aria-hidden="true" />
@@ -248,7 +248,7 @@ function PackageDetails({
                                 {item.image ? (
                                   <SafeImage src={item.image} alt={item.name} />
                                 ) : (
-                                  <div className="flex size-full items-center justify-center bg-[linear-gradient(135deg,var(--gold-soft),var(--secondary))] text-[#7a4d08]">
+                                  <div className="flex size-full items-center justify-center bg-[linear-gradient(135deg,var(--gold-soft),var(--secondary))] text-gold-foreground">
                                     <UtensilsCrossed className="size-6 opacity-70" />
                                   </div>
                                 )}
@@ -306,7 +306,7 @@ function PackageDetails({
 
               <div className="space-y-4 px-6 py-5">
                 <div className="rounded-2xl bg-gold-soft/60 px-4 py-3.5">
-                  <p className="text-xs font-medium text-[#7a4d08]">Example estimate</p>
+                  <p className="text-xs font-medium text-gold-foreground">Example estimate</p>
                   <p className="mt-1 font-heading text-2xl leading-none font-semibold text-foreground">
                     {formatCurrency(pkg.pricePerPerson * exampleGuests)}
                     <span className="ml-1.5 font-sans text-xs font-normal text-muted-foreground">

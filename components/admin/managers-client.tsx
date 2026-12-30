@@ -308,7 +308,7 @@ function ManagerDetailsDialog({
                   <span
                     className={cn(
                       "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.65rem] font-semibold",
-                      manager.isActive ? "bg-[#dff1e6] text-[#14532d]" : "bg-destructive/10 text-destructive",
+                      manager.isActive ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive",
                     )}
                   >
                     {manager.isActive ? <CheckCircle2 className="size-3" /> : <Power className="size-3" />}
@@ -390,7 +390,7 @@ function ManagerDetailsDialog({
                             </span>
                           )}
                           {pkg.isFeatured && (
-                            <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[0.6rem] font-semibold text-[#7a4d08]">
+                            <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[0.6rem] font-semibold text-gold-foreground">
                               Featured
                             </span>
                           )}
@@ -640,7 +640,7 @@ export function AdminManagersClient() {
                   <span
                     className={cn(
                       "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.66rem] font-semibold",
-                      manager.isActive ? "bg-[#dff1e6] text-[#14532d]" : "bg-destructive/10 text-destructive",
+                      manager.isActive ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive",
                     )}
                   >
                     {manager.isActive ? <CheckCircle2 className="size-3" /> : <Power className="size-3" />}

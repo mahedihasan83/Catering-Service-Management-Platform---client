@@ -169,8 +169,8 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
     if (verification.phase === "paid") {
       return (
         <div className="container-x py-16 sm:py-24">
-          <div className="mx-auto max-w-2xl overflow-hidden rounded-[1.75rem] border border-[#14532d]/20 bg-card shadow-[0_30px_60px_-46px_rgba(24,45,35,0.55)]">
-            <div className="relative overflow-hidden bg-[#14532d] px-6 py-10 text-center text-white sm:px-10">
+          <div className="mx-auto max-w-2xl overflow-hidden rounded-[1.75rem] border border-success/25 bg-card shadow-[0_30px_60px_-46px_rgba(24,45,35,0.55)]">
+            <div className="relative overflow-hidden bg-sidebar px-6 py-10 text-center text-white sm:px-10">
               <div className="paper-grain pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
               <div className="pointer-events-none absolute -top-16 -right-10 size-52 rounded-full bg-gold/25 blur-2xl" aria-hidden="true" />
               <span className="relative mx-auto flex size-20 items-center justify-center rounded-full bg-white/12 ring-1 ring-white/25">
@@ -213,7 +213,7 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
                   <dt className="text-[0.62rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                     Status
                   </dt>
-                  <dd className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#dff1e6] px-3 py-1 text-xs font-semibold text-[#14532d]">
+                  <dd className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success">
                     <ShieldCheck className="size-3.5" /> Paid in full
                   </dd>
                 </div>
@@ -417,8 +417,8 @@ function ResultShell({
       panel: "border-destructive/25",
     },
     gold: {
-      badge: "bg-gold-soft text-[#7a4d08]",
-      eyebrow: "text-[#7a4d08]",
+      badge: "bg-gold-soft text-gold-foreground",
+      eyebrow: "text-gold-foreground",
       bar: "bg-gold",
       panel: "border-gold/35",
     },

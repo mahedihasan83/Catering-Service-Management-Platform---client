@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-provider";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -14,12 +15,15 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       <header className="container-x relative flex h-20 items-center justify-between">
         <Logo />
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/70 px-4 py-2 text-sm font-medium text-foreground/80 transition hover:border-primary/30 hover:text-primary"
-        >
-          <ArrowLeft className="size-4" /> Back to home
-        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/70 px-4 py-2 text-sm font-medium text-foreground/80 transition hover:border-primary/30 hover:text-primary"
+          >
+            <ArrowLeft className="size-4" /> Back to home
+          </Link>
+        </div>
       </header>
 
       <main className="relative flex-1 pb-12">{children}</main>

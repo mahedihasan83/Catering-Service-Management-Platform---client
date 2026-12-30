@@ -137,7 +137,7 @@ export function AccountProfileClient() {
         <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <Mail className="size-3.5" /> {user.email}
         </p>
-        <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-gold-soft px-3 py-1 text-[0.68rem] font-semibold tracking-wide text-[#7a4d08] uppercase">
+        <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-gold-soft px-3 py-1 text-[0.68rem] font-semibold tracking-wide text-gold-foreground uppercase">
           <ShieldCheck className="size-3" /> {ROLE_LABELS[role]}
         </span>
 

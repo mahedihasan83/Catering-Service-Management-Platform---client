@@ -264,7 +264,7 @@ export function CustomerOverviewClient() {
             href={link.href}
             className="group flex items-start gap-4 rounded-[1.4rem] border border-border/80 bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-[0_20px_40px_-30px_rgba(24,45,35,0.5)]"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-[#7a4d08] transition group-hover:bg-primary group-hover:text-primary-foreground">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground transition group-hover:bg-primary group-hover:text-primary-foreground">
               <link.icon className="size-4" />
             </span>
             <div>

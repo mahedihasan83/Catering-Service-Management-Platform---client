@@ -332,7 +332,7 @@ export function BusinessProfileClient() {
         <div className="space-y-5">
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
             <div className="flex items-center gap-3 border-b border-border/70 pb-4">
-              <span className="flex size-10 items-center justify-center rounded-2xl bg-gold-soft text-[#7a4d08]">
+              <span className="flex size-10 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground">
                 <UserRound className="size-4" />
               </span>
               <div>

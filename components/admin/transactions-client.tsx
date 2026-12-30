@@ -300,7 +300,7 @@ export function AdminTransactionsClient() {
       <section className="rounded-[1.5rem] border border-gold/40 bg-gold-soft/35 p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold tracking-[0.14em] text-[#7a4d08] uppercase">
+            <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold tracking-[0.14em] text-gold-foreground uppercase">
               <Clock className="size-3.5" /> Completed events · awaiting payment
             </p>
             <h3 className="mt-1 font-heading text-xl font-medium text-foreground">

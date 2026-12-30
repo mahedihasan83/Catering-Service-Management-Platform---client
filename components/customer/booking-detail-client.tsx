@@ -98,7 +98,7 @@ function ReviewForm({ bookingId, onSubmitted }: { bookingId: string; onSubmitted
 
   if (done) {
     return (
-      <div className="flex items-center gap-3 rounded-2xl border border-[#14532d]/20 bg-[#dff1e6] px-4 py-4 text-sm text-[#14532d]">
+      <div className="flex items-center gap-3 rounded-2xl border border-success/25 bg-success/15 px-4 py-4 text-sm text-success">
         <CheckCircle2 className="size-5 shrink-0" />
         <p>Your review has been submitted. Thank you for sharing your experience!</p>
       </div>
@@ -371,24 +371,24 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
               className={cn(
                 "overflow-hidden rounded-[1.5rem] border p-5 sm:p-6",
                 isPaid
-                  ? "border-[#14532d]/20 bg-[#eef8f1]"
+                  ? "border-success/25 bg-success/10"
                   : "border-gold/40 bg-gradient-to-br from-gold-soft/70 to-card",
               )}
             >
               {isPaid ? (
                 <div className="flex items-start gap-4">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#14532d] text-white">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sidebar text-white">
                     <BadgeCheck className="size-6" />
                   </span>
                   <div>
-                    <h3 className="font-heading text-2xl font-medium text-[#14532d]">Payment complete</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-[#14532d]/80">
+                    <h3 className="font-heading text-2xl font-medium text-success">Payment complete</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-success/80">
                       Thank you! Your payment of{" "}
                       <span className="font-semibold">{formatCurrency(booking.totalAmount)}</span> has been received and
                       verified. A receipt is recorded in your payment history.
                     </p>
                     {booking.payment?.transactionId && (
-                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 font-mono text-[0.7rem] text-[#14532d]">
+                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-card/70 px-3 py-1 font-mono text-[0.7rem] text-success">
                         <ReceiptText className="size-3.5" /> Transaction {booking.payment.transactionId}
                       </p>
                     )}
@@ -555,7 +555,7 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
           {isCompleted && (
             <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-[#7a4d08]">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground">
                   <Star className="size-5" />
                 </span>
                 <div>

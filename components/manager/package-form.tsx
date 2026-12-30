@@ -518,7 +518,7 @@ export function PackageForm({ packageId }: { packageId?: string }) {
                 >
                   <span
                     className={cn(
-                      "flex size-5 items-center justify-center rounded-full bg-white shadow transition",
+                      "flex size-5 items-center justify-center rounded-full bg-card shadow transition",
                       isAvailable && "translate-x-5",
                     )}
                   >

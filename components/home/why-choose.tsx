@@ -52,7 +52,7 @@ export function WhyChoose() {
             return (
               <Reveal key={item.title} delay={index * 0.06}>
                 <div className="group flex gap-5 rounded-[1.5rem] border border-border/80 bg-card p-5 transition duration-300 hover:border-primary/25 hover:shadow-[0_22px_45px_-32px_rgba(24,45,35,0.5)] sm:p-6">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-[#7a4d08] transition group-hover:bg-primary group-hover:text-primary-foreground">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground transition group-hover:bg-primary group-hover:text-primary-foreground">
                     <Icon className="size-5" />
                   </span>
                   <div>

@@ -260,7 +260,7 @@ export function AdminPackagesClient() {
                       <span
                         className={cn(
                           "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.64rem] font-semibold shadow-sm",
-                          isVisible ? "bg-[#14532d] text-white" : "bg-foreground/80 text-background backdrop-blur",
+                          isVisible ? "bg-sidebar text-white" : "bg-foreground/80 text-background backdrop-blur",
                         )}
                       >
                         {isVisible ? <Eye className="size-3" /> : <EyeOff className="size-3" />}
@@ -289,7 +289,7 @@ export function AdminPackagesClient() {
                         <Users className="size-3.5 text-primary/70" /> Min. {pkg.minGuests} guests
                       </span>
                       {pkg.avgRating ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#7a4d08]">
+                        <span className="inline-flex items-center gap-1 font-semibold text-gold-foreground">
                           <Star className="size-3.5 fill-gold text-gold" /> {pkg.avgRating.toFixed(1)}
                         </span>
                       ) : null}

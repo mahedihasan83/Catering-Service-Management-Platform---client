@@ -112,7 +112,7 @@ export function ManagerPackagesClient() {
                     "absolute top-3 right-3 rounded-full px-2.5 py-1 text-[0.66rem] font-semibold shadow-sm",
                     pkg.isAvailable === false
                       ? "bg-destructive text-white"
-                      : "bg-[#14532d] text-white",
+                      : "bg-sidebar text-white",
                   )}
                 >
                   {pkg.isAvailable === false ? "Unavailable" : "Available"}

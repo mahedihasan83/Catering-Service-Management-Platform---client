@@ -25,7 +25,7 @@ export function StatCard({
     pine: "bg-primary text-primary-foreground",
     gold: "bg-gold text-sidebar-primary-foreground",
     cream: "bg-secondary text-primary",
-    terracotta: "bg-[#fbe9e3] text-terracotta",
+    terracotta: "bg-terracotta/12 text-terracotta",
   };
 
   if (loading) {

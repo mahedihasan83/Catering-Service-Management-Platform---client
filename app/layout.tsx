@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist_Mono, Manrope } from "next/font/google";
-import { Toaster } from "sonner";
 
 import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider, ThemedToaster } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 
 const manrope = Manrope({
@@ -45,7 +44,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1f4d3a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#1f4d3a" },
+    { media: "(prefers-color-scheme: dark)", color: "#12211c" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -58,19 +60,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={cn("antialiased", manrope.variable, fraunces.variable, geistMono.variable)}
     >
       <body className="min-h-svh">
-        <ThemeProvider defaultTheme="light" enableSystem={false} forcedTheme="light">
+        <ThemeProvider defaultTheme="system" enableSystem>
           {children}
-          <Toaster
-            position="top-right"
-            richColors
-            closeButton
-            toastOptions={{
-              style: {
-                borderRadius: "14px",
-                fontFamily: "var(--font-body)",
-              },
-            }}
-          />
+          <ThemedToaster />
         </ThemeProvider>
       </body>
     </html>

@@ -42,7 +42,7 @@ export function Testimonials() {
             </p>
           ) : testimonials.length === 0 ? (
             <div className="mx-auto flex max-w-xl flex-col items-center rounded-[1.6rem] border border-dashed border-border bg-card/70 px-6 py-12 text-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-gold-soft text-[#7a4d08]">
+              <span className="flex size-12 items-center justify-center rounded-full bg-gold-soft text-gold-foreground">
                 <Quote className="size-5" />
               </span>
               <p className="mt-3 font-heading text-xl font-medium">The first reviews are being written</p>

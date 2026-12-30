@@ -35,7 +35,7 @@ export function HowItWorks() {
               <Reveal key={item.step} delay={index * 0.08}>
                 <div className="group relative flex h-full flex-col rounded-[1.6rem] border border-border/80 bg-card p-6 transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-[0_26px_50px_-32px_rgba(24,45,35,0.5)]">
                   <div className="flex items-center justify-between">
-                    <span className="relative z-10 flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[0_12px_24px_-14px_rgba(31,77,58,0.9)] transition group-hover:bg-pine">
+                    <span className="relative z-10 flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-[0_12px_24px_-14px_rgba(31,77,58,0.9)] transition group-hover:bg-primary/90">
                       <Icon className="size-6" />
                     </span>
                     <span className="font-heading text-4xl leading-none font-semibold text-gold/35 italic">

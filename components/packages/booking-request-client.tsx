@@ -161,7 +161,7 @@ export function BookingRequestClient({ packageId, user }: BookingRequestClientPr
   if (pkg.isAvailable === false) {
     return (
       <div className="container-x flex flex-col items-center py-24 text-center">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-gold-soft text-[#7a4d08]">
+        <span className="flex size-14 items-center justify-center rounded-2xl bg-gold-soft text-gold-foreground">
           <Info className="size-6" />
         </span>
         <h1 className="mt-5 font-heading text-3xl font-medium">This package is currently unavailable</h1>
@@ -423,7 +423,7 @@ export function BookingRequestClient({ packageId, user }: BookingRequestClientPr
                     {formatCurrency(total)}
                   </p>
                 </div>
-                <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[0.65rem] font-semibold text-[#7a4d08]">
+                <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[0.65rem] font-semibold text-gold-foreground">
                   BDT
                 </span>
               </div>

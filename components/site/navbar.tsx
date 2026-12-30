@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 
 import { Logo } from "@/components/logo";
+import { ThemeToggle } from "@/components/theme-provider";
 import { UserAvatar } from "@/components/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -110,6 +111,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           {isPending ? (
             <>
               <div className="h-9 w-20 animate-pulse rounded-full bg-muted" />
@@ -138,7 +140,7 @@ export function Navbar() {
                   <DropdownMenuLabel className="px-2 py-2">
                     <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
                     <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-[#7a4d08] uppercase">
+                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-gold-foreground uppercase">
                       <ShieldCheck className="size-3" />
                       {ROLE_LABELS[(user.role as keyof typeof ROLE_LABELS) ?? "customer"] ?? "Customer"}
                     </span>
@@ -239,6 +241,7 @@ export function Navbar() {
 
         {/* Mobile */}
         <div className="flex items-center gap-1.5 lg:hidden">
+          <ThemeToggle />
           {!isPending && user && (
             <Link
               href={dashboardPath}

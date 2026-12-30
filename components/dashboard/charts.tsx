@@ -113,7 +113,7 @@ export function TrendAreaChart({
   );
 }
 
-const DONUT_COLORS = ["#d9a13b", "#2f6b52", "#4c6fa8", "#8b5aa0", "#3f9d63", "#c65f47", "#9aa39d"];
+const DONUT_COLORS = ["#e0a93f", "#4f9a78", "#6f93cf", "#a97fc0", "#5fbf84", "#e07a63", "#aab4ad"];
 
 export function StatusDonutChart({
   data,
