@@ -26,10 +26,15 @@ export interface AppUser {
 export interface Category {
   id: string;
   name: string;
+  slug?: string;
   description?: string;
   image?: string;
+  icon?: string;
+  isActive?: boolean;
+  order?: number;
   packageCount?: number;
   createdAt?: string;
+  updatedAt?: string;
 }
 
 export type FoodCategory =
@@ -37,10 +42,8 @@ export type FoodCategory =
   | "Appetizer"
   | "Dessert"
   | "Beverage"
-  | "Side Dish"
-  | "Salad"
-  | "Bread"
-  | "Other";
+  | "Snacks"
+  | "Others";
 
 export interface MenuItem {
   id: string;
@@ -82,6 +85,9 @@ export interface Package {
   avgRating?: number;
   reviewCount?: number;
   totalBookings?: number;
+  menuItemCount?: number;
+  isDeleted?: boolean;
+  reviews?: Review[];
   createdAt: string;
   updatedAt?: string;
 }
@@ -110,7 +116,7 @@ export type BookingStatus =
 
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "failed" | "refunded";
 
-export type TransactionStatus = "pending" | "paid" | "failed" | "refunded";
+export type TransactionStatus = "pending" | "paid" | "failed" | "cancelled" | "refunded";
 
 export interface BookingPackageSnapshot {
   id: string;
@@ -160,6 +166,33 @@ export interface Booking {
   flagReason?: string;
   adminNote?: string;
   timeline?: Array<{ status: string; at: string; note?: string }>;
+  acceptedAt?: string | null;
+  completedAt?: string | null;
+  paidAt?: string | null;
+  rejectedAt?: string | null;
+  cancelledAt?: string | null;
+  refundedAt?: string | null;
+  flaggedAt?: string | null;
+  flaggedBy?: string;
+  cancelledBy?: string;
+  allowedNextStatuses?: string[];
+  canCancel?: boolean;
+  canPay?: boolean;
+  canReview?: boolean;
+  hasReview?: boolean;
+  review?: Review | null;
+  canAdminCancel?: boolean;
+  reports?: Array<{
+    id: string;
+    reportedBy?: string;
+    reporterName?: string;
+    reporterRole?: string;
+    reason?: string;
+    details?: string;
+    status?: string;
+    adminNote?: string;
+    createdAt?: string | null;
+  }>;
   createdAt: string;
   updatedAt?: string;
 }
@@ -210,14 +243,19 @@ export interface Paginated<T> {
   page: number;
   limit: number;
   totalPages: number;
+  hasNextPage?: boolean;
+  hasPrevPage?: boolean;
+  counts?: Record<string, number>;
+  byStatus?: Record<string, number>;
 }
 
 export interface PackageQuery {
   search?: string;
   categoryId?: string;
+  guests?: number;
   minPrice?: number;
   maxPrice?: number;
-  sort?: "price_asc" | "price_desc" | "newest" | "popular";
+  sort?: "price_asc" | "price_desc" | "newest" | "popular" | "name_asc";
   featured?: boolean;
   page?: number;
   limit?: number;
@@ -230,10 +268,15 @@ export interface CustomerOverview {
     confirmedBookings: number;
     completedEvents: number;
     totalPaid: number;
+    awaitingPaymentCount?: number;
+    awaitingPaymentAmount?: number;
+    successfulTransactions?: number;
   };
   statusBreakdown: Array<{ name: string; value: number }>;
-  monthlySpend: Array<{ month: string; amount: number }>;
+  monthlySpend: Array<{ month: string; amount: number; transactions?: number }>;
   recentBookings: Booking[];
+  nextEvent?: Booking | null;
+  paymentStatusDistribution?: Array<{ paymentStatus: string; count: number }>;
 }
 
 export interface ManagerOverview {
@@ -246,12 +289,18 @@ export interface ManagerOverview {
     awaitingPaymentCount: number;
     awaitingPaymentAmount: number;
     successfulTransactions: number;
+    pendingRequests?: number;
+    activeEvents?: number;
+    averageRating?: number;
+    reviewCount?: number;
   };
-  monthlyRevenue: Array<{ month: string; revenue: number }>;
+  monthlyRevenue: Array<{ month: string; revenue: number; transactions?: number }>;
   statusBreakdown: Array<{ name: string; value: number }>;
   recentBookings: Booking[];
   awaitingPayment: Booking[];
   topPackages?: Array<{ name: string; bookings: number; revenue: number }>;
+  paymentOverview?: Record<string, unknown>;
+  monthlyBookings?: Array<{ month: string; bookings: number; completed: number }>;
 }
 
 export interface AdminOverview {
@@ -262,11 +311,21 @@ export interface AdminOverview {
     totalBookings: number;
     completedEvents: number;
     totalRevenue: number;
+    pendingRequests?: number;
+    confirmedBookings?: number;
+    awaitingPaymentCount?: number;
+    awaitingPaymentAmount?: number;
+    successfulTransactions?: number;
+    activeManagers?: number;
+    publishedPackages?: number;
   };
-  monthlyRevenue: Array<{ month: string; revenue: number }>;
+  monthlyRevenue: Array<{ month: string; revenue: number; transactions?: number }>;
   statusBreakdown: Array<{ name: string; value: number }>;
   topPackages: Array<{ name: string; bookings: number; revenue: number }>;
   recentTransactions?: Transaction[];
+  recentBookings?: Booking[];
+  transactionSummary?: Record<string, unknown>;
+  categoryDistribution?: Array<{ name: string; packageCount: number; isActive?: boolean }>;
 }
 
 export interface ManagerProfile {
@@ -302,13 +361,16 @@ export interface CustomerProfile {
   createdAt?: string;
 }
 
-export interface ManagerPaymentsResponse {
+export interface ManagerPaymentsResponse extends Paginated<Transaction> {
   items: Transaction[];
   summary: {
     totalReceived: number;
     successfulTransactions: number;
     pendingAmount: number;
     awaitingPaymentBookings: Booking[];
+    awaitingPaymentBookingsCount?: number;
+    failedTransactions?: number;
+    refundedAmount?: number;
   };
 }
 
@@ -319,6 +381,8 @@ export interface AdminTransactionsResponse extends Paginated<Transaction> {
     pending: number;
     failed: number;
     refunded: number;
+    pendingAmount?: number;
+    refundedAmount?: number;
   };
 }
 
@@ -330,4 +394,7 @@ export interface AiChatMessage {
 export interface AiChatResponse {
   reply: string;
   recommendedPackages?: Package[];
+  availablePackageCount?: number;
+  source?: string;
+  model?: string;
 }

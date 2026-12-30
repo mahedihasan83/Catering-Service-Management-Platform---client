@@ -55,11 +55,11 @@ export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
 };
 
 export const BOOKING_STATUS_STYLES: Record<BookingStatus, string> = {
-  pending: "bg-gold-soft text-[#7a4d08] ring-gold/30",
-  confirmed: "bg-[#e3efe8] text-[#1f4d3a] ring-[#1f4d3a]/20",
-  preparation: "bg-[#e8ecf7] text-[#34497a] ring-[#34497a]/20",
-  in_progress: "bg-[#f3e8f7] text-[#6b3a7a] ring-[#6b3a7a]/20",
-  completed: "bg-[#dff1e6] text-[#14532d] ring-[#14532d]/20",
+  pending: "bg-gold-soft text-gold-foreground ring-gold/30",
+  confirmed: "bg-primary/12 text-primary ring-primary/20",
+  preparation: "bg-info/15 text-info ring-info/25",
+  in_progress: "bg-plum/15 text-plum ring-plum/25",
+  completed: "bg-success/15 text-success ring-success/25",
   rejected: "bg-destructive/10 text-destructive ring-destructive/20",
   cancelled: "bg-muted text-muted-foreground ring-border",
 };
@@ -73,9 +73,9 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
 };
 
 export const PAYMENT_STATUS_STYLES: Record<PaymentStatus, string> = {
-  unpaid: "bg-gold-soft text-[#7a4d08] ring-gold/30",
-  pending: "bg-[#e8ecf7] text-[#34497a] ring-[#34497a]/20",
-  paid: "bg-[#dff1e6] text-[#14532d] ring-[#14532d]/20",
+  unpaid: "bg-gold-soft text-gold-foreground ring-gold/30",
+  pending: "bg-info/15 text-info ring-info/25",
+  paid: "bg-success/15 text-success ring-success/25",
   failed: "bg-destructive/10 text-destructive ring-destructive/20",
   refunded: "bg-muted text-muted-foreground ring-border",
 };
@@ -84,13 +84,15 @@ export const TRANSACTION_STATUS_LABELS: Record<TransactionStatus, string> = {
   pending: "Pending",
   paid: "Paid",
   failed: "Failed",
+  cancelled: "Cancelled",
   refunded: "Refunded",
 };
 
 export const TRANSACTION_STATUS_STYLES: Record<TransactionStatus, string> = {
-  pending: "bg-[#e8ecf7] text-[#34497a] ring-[#34497a]/20",
-  paid: "bg-[#dff1e6] text-[#14532d] ring-[#14532d]/20",
+  pending: "bg-warning/15 text-warning ring-warning/25",
+  paid: "bg-success/15 text-success ring-success/25",
   failed: "bg-destructive/10 text-destructive ring-destructive/20",
+  cancelled: "bg-muted text-muted-foreground ring-border",
   refunded: "bg-muted text-muted-foreground ring-border",
 };
 
@@ -100,15 +102,14 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
 };
 
+// Kept in sync with the server's MENU_CATEGORIES validation enum.
 export const FOOD_CATEGORIES = [
   "Main Course",
   "Appetizer",
   "Dessert",
   "Beverage",
-  "Side Dish",
-  "Salad",
-  "Bread",
-  "Other",
+  "Snacks",
+  "Others",
 ] as const;
 
 export const EVENT_TYPES = [
@@ -160,4 +161,44 @@ export function getErrorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
   if (typeof error === "string") return error;
   return "Something went wrong. Please try again.";
+}
+
+/**
+ * Turn the `?error=` code BetterAuth appends after a failed OAuth callback
+ * (or the message thrown while starting the social sign-in) into a clear,
+ * actionable message. Configuration problems (e.g. a redirect URI that is not
+ * registered in Google Cloud Console) are explained instead of showing raw codes.
+ */
+export function friendlyOAuthError(code?: string | null, fallback: string | null = null): string | null {
+  if (!code) return fallback;
+  let decoded = code;
+  try {
+    decoded = decodeURIComponent(code);
+  } catch {
+    // keep the raw value when it is not URI-encoded
+  }
+  const key = decoded.toLowerCase();
+  if (key.includes("access_denied") || key.includes("cancelled") || key.includes("canceled")) {
+    return "Google sign-in was cancelled. You can try again or continue with email.";
+  }
+  if (key.includes("state")) {
+    return "Your Google sign-in session expired or the browser blocked its cookie. Please try again.";
+  }
+  if (
+    key.includes("redirect_uri") ||
+    key.includes("invalid_client") ||
+    key.includes("invalid_request") ||
+    key.includes("not_enabled") ||
+    key.includes("redirect")
+  ) {
+    return "Google sign-in isn't configured for this address yet. Add this site's /api/auth/callback/google URL to the Google OAuth client, or continue with email.";
+  }
+  if (key.includes("account_not_linked") || key.includes("linked")) {
+    return "An account with this email already exists with a different sign-in method. Sign in with your email and password instead.";
+  }
+  if (key.includes("too many") || key.includes("rate")) {
+    return "Too many sign-in attempts. Please wait a moment and try again.";
+  }
+  if (key.includes("google sign-in") || key.includes("google sign-up")) return fallback;
+  return fallback ?? null;
 }

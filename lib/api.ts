@@ -19,6 +19,35 @@ import type {
   Role,
   Transaction,
 } from "@/types";
+import {
+  clampLimit,
+  mapAdminOverview,
+  mapAdminTransactions,
+  mapBooking,
+  mapBookings,
+  mapCategories,
+  mapCategory,
+  mapCustomer,
+  mapCustomerOverview,
+  mapCustomers,
+  mapManager,
+  mapManagerOverview,
+  mapManagerPayments,
+  mapManagers,
+  mapPackage,
+  mapPackages,
+  mapReview,
+  mapReviews,
+  mapTransaction,
+  mapTransactions,
+  paginate,
+  serverBookingStatus,
+  serverPaymentStatus,
+  serverTransactionStatus,
+  toServerBooking,
+  toServerCategory,
+  toServerPackage,
+} from "@/lib/api-adapter";
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000").replace(/\/+$/, "");
 
@@ -175,17 +204,6 @@ async function parseBody(res: Response): Promise<unknown> {
   }
 }
 
-function unwrap<T>(payload: unknown): T {
-  if (payload && typeof payload === "object" && "success" in payload) {
-    const envelope = payload as { success: boolean; data?: T; message?: string };
-    if (envelope.success === false) {
-      throw new ApiError(envelope.message ?? "Request failed", 400, payload);
-    }
-    if (envelope.success === true) return envelope.data as T;
-  }
-  return payload as T;
-}
-
 function errorMessage(payload: unknown, status: number): string {
   if (payload && typeof payload === "object") {
     const p = payload as { message?: string; error?: string; errors?: Record<string, string> };
@@ -206,7 +224,7 @@ function errorMessage(payload: unknown, status: number): string {
   return `Request failed with status ${status}.`;
 }
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function sendRequest(path: string, options: RequestOptions = {}): Promise<unknown> {
   const { method = "GET", body, query, auth = "required", signal } = options;
   const url = buildUrl(path, query);
 
@@ -246,124 +264,384 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError(message, res.status, details);
   }
 
-  return unwrap<T>(raw);
+  return raw;
 }
 
-// ── Typed API surface (matches docs/API_CONTRACT.md) ─────────────────────────
+interface RequestResult<T> {
+  data: T;
+  meta: Record<string, unknown> | undefined;
+}
+
+async function requestWithMeta<T>(path: string, options: RequestOptions = {}): Promise<RequestResult<T>> {
+  const raw = await sendRequest(path, options);
+  if (raw && typeof raw === "object" && "success" in raw) {
+    const envelope = raw as {
+      success: boolean;
+      data?: T;
+      meta?: Record<string, unknown>;
+      message?: string;
+    };
+    if (envelope.success === false) {
+      throw new ApiError(envelope.message ?? "Request failed", 400, raw);
+    }
+    if (envelope.success === true) {
+      return { data: envelope.data as T, meta: envelope.meta };
+    }
+  }
+  return { data: raw as T, meta: undefined };
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { data } = await requestWithMeta<T>(path, options);
+  return data;
+}
+
+async function fetchWishlist(): Promise<Package[]> {
+  const { data } = await requestWithMeta<unknown>("/wishlist");
+  return mapPackages(data);
+}
+
+// ── Typed API surface ────────────────────────────────────────────────────────
 
 export const api = {
   // Public
   packages: {
-    list: (query: PackageQuery = {}) =>
-      apiRequest<Paginated<Package>>("/packages", {
-        query: query as Record<string, QueryValue>,
+    list: async (query: PackageQuery = {}): Promise<Paginated<Package>> => {
+      if (query.featured) {
+        const limit = clampLimit(query.limit, 6, 12);
+        const { data, meta } = await requestWithMeta<unknown>("/packages/featured", {
+          query: { limit },
+          auth: "optional",
+        });
+        const items = mapPackages(data);
+        const total = Number(meta?.total ?? items.length) || items.length;
+        return {
+          items,
+          total,
+          page: 1,
+          limit,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPrevPage: false,
+        };
+      }
+
+      const sort = query.sort === "popular" ? "newest" : query.sort;
+      const { data, meta } = await requestWithMeta<unknown>("/packages", {
+        query: {
+          search: query.search,
+          category: query.categoryId,
+          minPrice: query.minPrice,
+          maxPrice: query.maxPrice,
+          guests: query.guests,
+          sort,
+          page: query.page,
+          limit: query.limit,
+        },
         auth: "optional",
-      }),
-    get: (id: string) => apiRequest<Package>(`/packages/${encodeURIComponent(id)}`, { auth: "optional" }),
+      });
+      return paginate(mapPackages(data), meta);
+    },
+    get: async (id: string): Promise<Package> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>(
+        `/packages/${encodeURIComponent(id)}`,
+        { auth: "optional" },
+      );
+      return mapPackage(data);
+    },
   },
   categories: {
-    list: () => apiRequest<Category[]>("/categories", { auth: "none" }),
+    list: async (): Promise<Category[]> => {
+      const { data } = await requestWithMeta<unknown>("/categories", { auth: "none" });
+      return mapCategories(data);
+    },
   },
   testimonials: {
-    list: (limit = 6) => apiRequest<Review[]>("/testimonials", { query: { limit }, auth: "none" }),
+    list: async (limit = 6): Promise<Review[]> => {
+      const safeLimit = clampLimit(limit, 6, 12);
+      const { data } = await requestWithMeta<unknown>("/testimonials", {
+        query: { limit: safeLimit },
+        auth: "none",
+      });
+      return mapReviews(data);
+    },
   },
 
   // AI assistant (works for guests; JWT attached when signed in)
   ai: {
-    chat: (payload: { message: string; history: AiChatMessage[] }) =>
-      apiRequest<AiChatResponse>("/ai/chat", { method: "POST", body: payload, auth: "optional" }),
+    chat: async (payload: { message: string; history: AiChatMessage[] }): Promise<AiChatResponse> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>("/ai/chat", {
+        method: "POST",
+        body: { message: payload.message, history: payload.history.slice(-12) },
+        auth: "optional",
+      });
+      const recommendations = Array.isArray(data?.recommendations)
+        ? data.recommendations
+        : Array.isArray(data?.recommendedPackages)
+          ? data.recommendedPackages
+          : [];
+      return {
+        reply: String(data?.reply ?? ""),
+        recommendedPackages: mapPackages(recommendations),
+        availablePackageCount:
+          data?.availablePackageCount !== undefined ? Number(data.availablePackageCount) : undefined,
+        source: data?.source ? String(data.source) : undefined,
+        model: data?.model ? String(data.model) : undefined,
+      };
+    },
   },
 
   // Bookings (customer creates; server computes the total amount)
   bookings: {
-    create: (payload: BookingInput) => apiRequest<Booking>("/bookings", { method: "POST", body: payload }),
+    create: async (payload: BookingInput): Promise<Booking> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>("/bookings", {
+        method: "POST",
+        body: toServerBooking(payload as unknown as Record<string, unknown>),
+      });
+      return mapBooking(data);
+    },
   },
 
   // Payments
   payments: {
-    initiate: (bookingId: string) =>
-      apiRequest<{ gatewayUrl?: string; url?: string; transactionId?: string }>("/payments/initiate", {
+    initiate: async (bookingId: string) => {
+      const { data } = await requestWithMeta<Record<string, unknown>>("/payments/initiate", {
         method: "POST",
         body: { bookingId },
-      }),
-    verify: (payload: { bookingId?: string; transactionId?: string; params: Record<string, string> }) =>
-      apiRequest<{ status?: string; booking?: Booking; message?: string }>("/payments/verify", {
+      });
+      const gatewayUrl = data?.paymentUrl ?? data?.gatewayUrl ?? data?.url;
+      return {
+        gatewayUrl: gatewayUrl ? String(gatewayUrl) : undefined,
+        url: gatewayUrl ? String(gatewayUrl) : undefined,
+        transactionId: data?.transactionId ? String(data.transactionId) : undefined,
+        bookingId: data?.bookingId ? String(data.bookingId) : bookingId,
+        amount: data?.amount !== undefined ? Number(data.amount) : undefined,
+        currency: data?.currency ? String(data.currency) : undefined,
+        reused: Boolean(data?.reused),
+      };
+    },
+    verify: async (payload: {
+      bookingId?: string;
+      transactionId?: string;
+      params?: Record<string, string>;
+    }): Promise<{ status?: string; booking?: Booking; message?: string }> => {
+      const body: Record<string, string> = {};
+      if (payload.bookingId) body.bookingId = payload.bookingId;
+      if (payload.transactionId) body.transactionId = payload.transactionId;
+      if (!body.bookingId && !body.transactionId) {
+        throw new ApiError("This payment link is missing a booking or transaction reference.", 400);
+      }
+      const { data } = await requestWithMeta<Record<string, unknown>>("/payments/verify", {
         method: "POST",
-        body: payload,
-      }),
+        body,
+      });
+      return {
+        status: data?.status ? String(data.status) : undefined,
+        booking: data?.booking ? mapBooking(data.booking as Record<string, unknown>) : undefined,
+        message: data?.message ? String(data.message) : undefined,
+      };
+    },
   },
 
   // Customer dashboard
   customer: {
-    overview: () => apiRequest<CustomerOverview>("/customer/overview"),
-    bookings: (query: { status?: string; page?: number; limit?: number } = {}) =>
-      apiRequest<Paginated<Booking>>("/customer/bookings", { query }),
-    booking: (id: string) => apiRequest<Booking>(`/customer/bookings/${encodeURIComponent(id)}`),
-    cancelBooking: (id: string) =>
-      apiRequest<Booking>(`/customer/bookings/${encodeURIComponent(id)}/cancel`, { method: "PATCH" }),
-    payments: () => apiRequest<Transaction[]>("/customer/payments"),
-    wishlist: () => apiRequest<Package[]>("/customer/wishlist"),
-    toggleWishlist: (packageId: string) =>
-      apiRequest<{ wishlisted: boolean }>(`/customer/wishlist/${encodeURIComponent(packageId)}`, {
+    overview: async (): Promise<CustomerOverview> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>("/customer/overview");
+      return mapCustomerOverview(data);
+    },
+    bookings: async (query: { status?: string; page?: number; limit?: number } = {}) => {
+      const { data, meta } = await requestWithMeta<unknown>("/customer/bookings", {
+        query: {
+          status: query.status ? serverBookingStatus(query.status) : undefined,
+          page: query.page,
+          limit: clampLimit(query.limit, 8, 50),
+        },
+      });
+      return paginate(mapBookings(data), meta);
+    },
+    booking: async (id: string): Promise<Booking> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>(
+        `/customer/bookings/${encodeURIComponent(id)}`,
+      );
+      return mapBooking(data);
+    },
+    cancelBooking: async (id: string): Promise<Booking> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>(
+        `/customer/bookings/${encodeURIComponent(id)}/cancel`,
+        { method: "PATCH" },
+      );
+      return mapBooking(data);
+    },
+    payments: async (): Promise<Transaction[]> => {
+      const { data } = await requestWithMeta<unknown>("/customer/payments", {
+        query: { page: 1, limit: 50 },
+      });
+      return mapTransactions(data);
+    },
+    wishlist: async (): Promise<Package[]> => fetchWishlist(),
+    toggleWishlist: async (packageId: string): Promise<{ wishlisted: boolean }> => {
+      const saved = (await fetchWishlist()).some((pkg) => pkg.id === packageId);
+      if (saved) {
+        try {
+          await requestWithMeta<unknown>(`/wishlist/${encodeURIComponent(packageId)}`, {
+            method: "DELETE",
+          });
+        } catch (error) {
+          // Already removed by another tab/request — treat as success.
+          if (!(error instanceof ApiError && error.status === 404)) throw error;
+        }
+        return { wishlisted: false };
+      }
+      await requestWithMeta<unknown>(`/wishlist/${encodeURIComponent(packageId)}`, {
         method: "POST",
-      }),
-    review: (payload: { bookingId: string; rating: number; comment: string }) =>
-      apiRequest<Review>("/reviews", { method: "POST", body: payload }),
+      });
+      return { wishlisted: true };
+    },
+    review: async (payload: { bookingId: string; rating: number; comment: string }): Promise<Review> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>(
+        `/bookings/${encodeURIComponent(payload.bookingId)}/review`,
+        {
+          method: "POST",
+          body: { rating: payload.rating, comment: payload.comment },
+        },
+      );
+      return mapReview(data);
+    },
   },
 
   // Manager dashboard
   manager: {
-    overview: () => apiRequest<ManagerOverview>("/manager/overview"),
+    overview: async (): Promise<ManagerOverview> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>("/manager/overview");
+      return mapManagerOverview(data);
+    },
     packages: {
-      list: () => apiRequest<Package[]>("/manager/packages"),
-      get: (id: string) => apiRequest<Package>(`/manager/packages/${encodeURIComponent(id)}`),
-      create: (payload: PackageInput) =>
-        apiRequest<Package>("/manager/packages", { method: "POST", body: payload }),
-      update: (id: string, payload: PackageInput) =>
-        apiRequest<Package>(`/manager/packages/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
-      remove: (id: string) =>
-        apiRequest<{ deleted?: boolean; archived?: boolean; message?: string }>(
+      list: async (): Promise<Package[]> => {
+        const { data } = await requestWithMeta<unknown>("/manager/packages", {
+          query: { page: 1, limit: 50, sort: "newest" },
+        });
+        return mapPackages(data);
+      },
+      get: async (id: string): Promise<Package> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/manager/packages/${encodeURIComponent(id)}`,
+        );
+        return mapPackage(data);
+      },
+      create: async (payload: PackageInput): Promise<Package> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>("/manager/packages", {
+          method: "POST",
+          body: toServerPackage(payload as unknown as Record<string, unknown>),
+        });
+        return mapPackage(data);
+      },
+      update: async (id: string, payload: PackageInput): Promise<Package> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/manager/packages/${encodeURIComponent(id)}`,
+          { method: "PATCH", body: toServerPackage(payload as unknown as Record<string, unknown>) },
+        );
+        return mapPackage(data);
+      },
+      remove: async (id: string) => {
+        const { data } = await requestWithMeta<{ deleted?: boolean; archived?: boolean; message?: string }>(
           `/manager/packages/${encodeURIComponent(id)}`,
           { method: "DELETE" },
-        ),
+        );
+        return data;
+      },
     },
     bookings: {
-      list: (query: { status?: string; search?: string; page?: number; limit?: number } = {}) =>
-        apiRequest<Paginated<Booking>>("/manager/bookings", { query }),
-      get: (id: string) => apiRequest<Booking>(`/manager/bookings/${encodeURIComponent(id)}`),
-      accept: (id: string, note?: string) =>
-        apiRequest<Booking>(`/manager/bookings/${encodeURIComponent(id)}/accept`, {
-          method: "PATCH",
-          body: { note },
-        }),
-      reject: (id: string, reason: string) =>
-        apiRequest<Booking>(`/manager/bookings/${encodeURIComponent(id)}/reject`, {
-          method: "PATCH",
-          body: { reason },
-        }),
-      updateProgress: (id: string, status: "preparation" | "in_progress" | "completed") =>
-        apiRequest<Booking>(`/manager/bookings/${encodeURIComponent(id)}/progress`, {
-          method: "PATCH",
-          body: { status },
-        }),
+      list: async (query: { status?: string; search?: string; page?: number; limit?: number } = {}) => {
+        const { data, meta } = await requestWithMeta<unknown>("/manager/bookings", {
+          query: {
+            status: query.status ? serverBookingStatus(query.status) : undefined,
+            search: query.search,
+            page: query.page,
+            limit: clampLimit(query.limit, 8, 50),
+          },
+        });
+        return paginate(mapBookings(data), meta);
+      },
+      get: async (id: string): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/manager/bookings/${encodeURIComponent(id)}`,
+        );
+        return mapBooking(data);
+      },
+      accept: async (id: string, _note?: string): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/manager/bookings/${encodeURIComponent(id)}/accept`,
+          { method: "PATCH" },
+        );
+        return mapBooking(data);
+      },
+      reject: async (id: string, reason: string): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/manager/bookings/${encodeURIComponent(id)}/reject`,
+          { method: "PATCH", body: { reason } },
+        );
+        return mapBooking(data);
+      },
+      updateProgress: async (
+        id: string,
+        status: "preparation" | "in_progress" | "completed",
+      ): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/manager/bookings/${encodeURIComponent(id)}/status`,
+          { method: "PATCH", body: { status: serverBookingStatus(status) } },
+        );
+        return mapBooking(data);
+      },
     },
     events: {
-      list: (scope: "all" | "upcoming" | "ongoing" | "completed" = "all") =>
-        apiRequest<Paginated<Booking>>("/manager/events", { query: { scope } }),
+      list: async (scope: "all" | "upcoming" | "ongoing" | "completed" = "all") => {
+        const { data, meta } = await requestWithMeta<unknown>("/manager/events", {
+          query: { phase: scope, page: 1, limit: 50 },
+        });
+        return paginate(mapBookings(data), meta);
+      },
     },
-    payments: () => apiRequest<ManagerPaymentsResponse>("/manager/payments"),
+    payments: async (): Promise<ManagerPaymentsResponse> => {
+      const { data, meta } = await requestWithMeta<unknown>("/manager/payments", {
+        query: { page: 1, limit: 50 },
+      });
+      return mapManagerPayments(data, meta);
+    },
   },
 
   // Admin dashboard
   admin: {
-    overview: () => apiRequest<AdminOverview>("/admin/overview"),
+    overview: async (): Promise<AdminOverview> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>("/admin/overview");
+      return mapAdminOverview(data);
+    },
     managers: {
-      list: (query: { search?: string } = {}) => apiRequest<ManagerProfile[]>("/admin/managers", { query }),
-      get: (id: string) =>
-        apiRequest<{ manager: ManagerProfile; packages: Package[]; bookings: Booking[] }>(
+      list: async (query: { search?: string } = {}): Promise<ManagerProfile[]> => {
+        const { data } = await requestWithMeta<unknown>("/admin/managers", {
+          query: { search: query.search, page: 1, limit: 50 },
+        });
+        return mapManagers(data);
+      },
+      get: async (
+        id: string,
+      ): Promise<{ manager: ManagerProfile; packages: Package[]; bookings: Booking[] }> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
           `/admin/managers/${encodeURIComponent(id)}`,
-        ),
-      create: (payload: {
+        );
+        const managerRaw = (data?.manager ?? {}) as Record<string, unknown>;
+        const user = (managerRaw.user ?? data?.user) as Record<string, unknown> | undefined;
+        const manager = mapManager({
+          ...managerRaw,
+          ...(user ? { user } : {}),
+          ...(data?.stats ? { stats: data.stats } : {}),
+        });
+        return {
+          manager,
+          packages: mapPackages(data?.packages ?? []),
+          bookings: mapBookings(data?.recentBookings ?? data?.bookings ?? []),
+        };
+      },
+      create: async (payload: {
         name: string;
         email: string;
         password: string;
@@ -372,83 +650,264 @@ export const api = {
         contactNumber?: string;
         businessAddress?: string;
         businessDescription?: string;
-      }) => apiRequest<ManagerProfile>("/admin/managers", { method: "POST", body: payload }),
-      setActive: (id: string, isActive: boolean) =>
-        apiRequest<ManagerProfile>(`/admin/managers/${encodeURIComponent(id)}/status`, {
-          method: "PATCH",
-          body: { isActive },
-        }),
+      }): Promise<ManagerProfile> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>("/admin/managers", {
+          method: "POST",
+          body: {
+            name: payload.name,
+            email: payload.email,
+            password: payload.password,
+            businessName: payload.businessName,
+            contactNumber: payload.contactNumber ?? payload.phone ?? "",
+            description: payload.businessDescription ?? "",
+            address: payload.businessAddress ?? "",
+          },
+        });
+        const managerRaw = (data?.manager ?? data ?? {}) as Record<string, unknown>;
+        const user =
+          (managerRaw.user as Record<string, unknown> | undefined) ??
+          { name: payload.name, email: payload.email };
+        const manager = mapManager({ ...managerRaw, user });
+        if (!manager.name) manager.name = payload.name;
+        if (!manager.email) manager.email = payload.email;
+        return manager;
+      },
+      setActive: async (id: string, isActive: boolean): Promise<ManagerProfile> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/managers/${encodeURIComponent(id)}/status`,
+          { method: "PATCH", body: { status: isActive ? "active" : "inactive" } },
+        );
+        const raw = (data?.manager ?? data ?? {}) as Record<string, unknown>;
+        return mapManager(raw);
+      },
     },
     customers: {
-      list: (query: { search?: string; role?: string } = {}) =>
-        apiRequest<CustomerProfile[]>("/admin/customers", { query }),
-      get: (id: string) =>
-        apiRequest<{ user: CustomerProfile; bookings: Booking[]; totalSpent?: number }>(
+      list: async (query: { search?: string; role?: string } = {}): Promise<CustomerProfile[]> => {
+        const role = query.role && query.role !== "all" ? query.role : undefined;
+        const { data } = await requestWithMeta<unknown>("/admin/customers", {
+          query: { search: query.search, role, page: 1, limit: 50 },
+        });
+        return mapCustomers(data);
+      },
+      get: async (
+        id: string,
+      ): Promise<{ user: CustomerProfile; bookings: Booking[]; totalSpent?: number }> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
           `/admin/customers/${encodeURIComponent(id)}`,
-        ),
-      updateRole: (id: string, role: Role) =>
-        apiRequest<CustomerProfile>(`/admin/customers/${encodeURIComponent(id)}/role`, {
-          method: "PATCH",
-          body: { role },
-        }),
+        );
+        const userRaw = (data?.user ?? {}) as Record<string, unknown>;
+        const user = mapCustomer({
+          ...userRaw,
+          ...(data?.stats ? { stats: data.stats } : {}),
+        });
+        return {
+          user,
+          bookings: mapBookings(data?.recentBookings ?? data?.bookings ?? []),
+          totalSpent: Number((data?.stats as Record<string, unknown> | undefined)?.totalAmountPaid ?? user.totalSpent ?? 0),
+        };
+      },
+      updateRole: async (id: string, role: Role): Promise<CustomerProfile> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/customers/${encodeURIComponent(id)}/role`,
+          { method: "PATCH", body: { role } },
+        );
+        return mapCustomer((data?.user ?? data) as Record<string, unknown>);
+      },
     },
     packages: {
-      list: (query: {
-        search?: string;
-        categoryId?: string;
-        availability?: string;
-        page?: number;
-        limit?: number;
-      } = {}) => apiRequest<Paginated<Package>>("/admin/packages", { query }),
-      update: (id: string, payload: PackageInput) =>
-        apiRequest<Package>(`/admin/packages/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
-      setVisibility: (id: string, isVisible: boolean) =>
-        apiRequest<Package>(`/admin/packages/${encodeURIComponent(id)}/visibility`, {
-          method: "PATCH",
-          body: { isVisible },
-        }),
-      remove: (id: string) =>
-        apiRequest<{ deleted?: boolean; archived?: boolean; message?: string }>(
+      list: async (
+        query: {
+          search?: string;
+          categoryId?: string;
+          availability?: string;
+          page?: number;
+          limit?: number;
+        } = {},
+      ): Promise<Paginated<Package>> => {
+        const isPublished =
+          query.availability === "available"
+            ? "true"
+            : query.availability === "unavailable"
+              ? "false"
+              : undefined;
+        const { data, meta } = await requestWithMeta<unknown>("/admin/packages", {
+          query: {
+            search: query.search,
+            category: query.categoryId,
+            isPublished,
+            sort: "newest",
+            page: query.page,
+            limit: clampLimit(query.limit, 9, 50),
+          },
+        });
+        return paginate(mapPackages(data), meta);
+      },
+      update: async (id: string, payload: PackageInput): Promise<Package> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/packages/${encodeURIComponent(id)}`,
+          { method: "PATCH", body: toServerPackage(payload as unknown as Record<string, unknown>) },
+        );
+        return mapPackage(data);
+      },
+      setVisibility: async (id: string, isVisible: boolean): Promise<Package> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/packages/${encodeURIComponent(id)}/visibility`,
+          { method: "PATCH", body: { isPublished: isVisible } },
+        );
+        return mapPackage(data);
+      },
+      remove: async (id: string) => {
+        const { data } = await requestWithMeta<{ deleted?: boolean; archived?: boolean; message?: string }>(
           `/admin/packages/${encodeURIComponent(id)}`,
           { method: "DELETE" },
-        ),
+        );
+        return data;
+      },
     },
     categories: {
-      create: (payload: { name: string; description?: string; image?: string }) =>
-        apiRequest<Category>("/admin/categories", { method: "POST", body: payload }),
-      update: (id: string, payload: { name: string; description?: string; image?: string }) =>
-        apiRequest<Category>(`/admin/categories/${encodeURIComponent(id)}`, { method: "PUT", body: payload }),
-      remove: (id: string) =>
-        apiRequest<{ deleted: boolean }>(`/admin/categories/${encodeURIComponent(id)}`, { method: "DELETE" }),
+      create: async (payload: { name: string; description?: string; image?: string }): Promise<Category> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>("/admin/categories", {
+          method: "POST",
+          body: toServerCategory(payload as unknown as Record<string, unknown>),
+        });
+        return mapCategory(data);
+      },
+      update: async (
+        id: string,
+        payload: { name: string; description?: string; image?: string },
+      ): Promise<Category> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/categories/${encodeURIComponent(id)}`,
+          { method: "PATCH", body: toServerCategory(payload as unknown as Record<string, unknown>) },
+        );
+        return mapCategory(data);
+      },
+      remove: async (id: string) => {
+        const { data } = await requestWithMeta<{ deleted: boolean }>(
+          `/admin/categories/${encodeURIComponent(id)}`,
+          { method: "DELETE" },
+        );
+        return data;
+      },
     },
     bookings: {
-      list: (query: {
-        search?: string;
-        managerId?: string;
-        paymentStatus?: string;
-        status?: string;
-        from?: string;
-        to?: string;
-        flagged?: string;
-        page?: number;
-        limit?: number;
-      } = {}) => apiRequest<Paginated<Booking>>("/admin/bookings", { query }),
-      get: (id: string) => apiRequest<Booking>(`/admin/bookings/${encodeURIComponent(id)}`),
-      flag: (id: string, payload: { flagged: boolean; reason?: string; note?: string }) =>
-        apiRequest<Booking>(`/admin/bookings/${encodeURIComponent(id)}/flag`, {
-          method: "PATCH",
-          body: payload,
-        }),
+      list: async (
+        query: {
+          search?: string;
+          managerId?: string;
+          paymentStatus?: string;
+          status?: string;
+          from?: string;
+          to?: string;
+          flagged?: string;
+          page?: number;
+          limit?: number;
+        } = {},
+      ) => {
+        const { data, meta } = await requestWithMeta<unknown>("/admin/bookings", {
+          query: {
+            search: query.search,
+            managerId: query.managerId,
+            status: query.status ? serverBookingStatus(query.status) : undefined,
+            paymentStatus: query.paymentStatus ? serverPaymentStatus(query.paymentStatus) : undefined,
+            flagged: query.flagged,
+            eventDateFrom: query.from,
+            eventDateTo: query.to,
+            page: query.page,
+            limit: clampLimit(query.limit, 10, 50),
+          },
+        });
+        return paginate(mapBookings(data), meta);
+      },
+      get: async (id: string): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/bookings/${encodeURIComponent(id)}`,
+        );
+        return mapBooking(data);
+      },
+      flag: async (
+        id: string,
+        payload: { flagged: boolean; reason?: string; note?: string },
+      ): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/bookings/${encodeURIComponent(id)}/flag`,
+          {
+            method: "PATCH",
+            body: {
+              flagged: payload.flagged,
+              reason: payload.reason ?? "",
+              note: payload.note ?? "",
+            },
+          },
+        );
+        return mapBooking(data);
+      },
+      cancel: async (id: string, reason: string): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/bookings/${encodeURIComponent(id)}/cancel`,
+          { method: "PATCH", body: { reason } },
+        );
+        return mapBooking(data);
+      },
     },
     transactions: {
-      list: (query: {
-        status?: string;
-        search?: string;
-        managerId?: string;
-        page?: number;
-        limit?: number;
-      } = {}) => apiRequest<AdminTransactionsResponse>("/admin/transactions", { query }),
-      get: (id: string) => apiRequest<Transaction>(`/admin/transactions/${encodeURIComponent(id)}`),
+      list: async (
+        query: {
+          status?: string;
+          search?: string;
+          managerId?: string;
+          customerId?: string;
+          from?: string;
+          to?: string;
+          page?: number;
+          limit?: number;
+        } = {},
+      ): Promise<AdminTransactionsResponse> => {
+        const { data, meta } = await requestWithMeta<unknown>("/admin/transactions", {
+          query: {
+            status: query.status ? serverTransactionStatus(query.status) : undefined,
+            search: query.search,
+            managerId: query.managerId,
+            customerId: query.customerId,
+            from: query.from,
+            to: query.to,
+            page: query.page,
+            limit: clampLimit(query.limit, 10, 50),
+          },
+        });
+        return mapAdminTransactions(data, meta);
+      },
+      get: async (id: string): Promise<Transaction> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/transactions/${encodeURIComponent(id)}`,
+        );
+        const raw = ((data?.transaction ?? data ?? {}) as Record<string, unknown>);
+        const tx = mapTransaction(raw);
+        const booking = data?.booking as Record<string, unknown> | undefined;
+        if (booking) {
+          if (booking.packageName) tx.packageName = String(booking.packageName);
+          if (booking.bookingCode) tx.bookingCode = String(booking.bookingCode);
+          if (booking.id) tx.bookingId = String(booking.id);
+        }
+        const customer = data?.customer as Record<string, unknown> | undefined;
+        if (customer) {
+          tx.customer = {
+            id: String(customer.id ?? tx.customer?.id ?? ""),
+            name: String(customer.name ?? tx.customer?.name ?? ""),
+            email: customer.email ? String(customer.email) : tx.customer?.email,
+            image: customer.image ? String(customer.image) : tx.customer?.image,
+          };
+        }
+        const manager = data?.manager as Record<string, unknown> | undefined;
+        if (manager) {
+          tx.manager = {
+            id: String(manager.id ?? tx.manager?.id ?? ""),
+            name: String(manager.name ?? tx.manager?.name ?? ""),
+            businessName: String(tx.manager?.businessName || manager.businessName || manager.name || ""),
+          };
+        }
+        return tx;
+      },
     },
   },
 };

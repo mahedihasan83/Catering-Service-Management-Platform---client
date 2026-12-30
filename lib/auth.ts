@@ -4,7 +4,8 @@ import { jwt } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
 import { randomBytes } from "node:crypto";
-import dns from "node:dns";
+import { getServers as getDnsServers, setServers as setDnsCallbackServers } from "node:dns";
+import { setServers as setDnsPromiseServers } from "node:dns/promises";
 
 const mongoUri = process.env.MONGODB_URI;
 const authSecret = process.env.BETTER_AUTH_SECRET;
@@ -17,19 +18,26 @@ if (!authSecret) {
   throw new Error("BETTER_AUTH_SECRET is missing. Add it to your .env file (see .env.example).");
 }
 
-// Windows/local setups sometimes expose a loopback-only DNS resolver (127.0.0.1)
-// that refuses the SRV lookup required by `mongodb+srv://` URIs. Use public
-// resolvers only in that case so Atlas connections can succeed.
+// Windows/local setups sometimes expose a loopback-only resolver (127.0.0.1)
+// that refuses the SRV lookup required by `mongodb+srv://` URIs. Default SRV
+// lookups to public resolvers (override with MONGODB_DNS_SERVERS) so Atlas
+// connections work consistently in both dev and production.
 if (mongoUri.startsWith("mongodb+srv://")) {
-  const servers = dns.getServers();
-  if (servers.length === 0 || servers.every((server) => server === "127.0.0.1" || server === "::1")) {
-    dns.setServers(["8.8.8.8", "1.1.1.1"]);
+  const dnsServers = (process.env.MONGODB_DNS_SERVERS ?? "8.8.8.8,1.1.1.1")
+    .split(",")
+    .map((server) => server.trim())
+    .filter(Boolean);
+  if (dnsServers.length) {
+    // Node keeps separate c-ares resolvers for callback and promise DNS APIs;
+    // the MongoDB driver resolves SRV records through `node:dns/promises`.
+    setDnsCallbackServers(dnsServers);
+    setDnsPromiseServers(dnsServers);
   }
 }
 
 // Re-use the MongoClient across Next.js hot reloads in development
 const globalForAuth = globalThis as unknown as { __caterproMongo?: MongoClient };
-const mongoClient = globalForAuth.__caterproMongo ?? new MongoClient(mongoUri);
+const mongoClient = globalForAuth.__caterproMongo ?? new MongoClient(mongoUri, { serverSelectionTimeoutMS: 15000 });
 if (process.env.NODE_ENV !== "production") globalForAuth.__caterproMongo = mongoClient;
 
 // Use the database named in MONGODB_URI (e.g. .../caterpro). Atlas SRV URIs copied

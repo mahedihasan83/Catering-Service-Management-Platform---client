@@ -12,7 +12,7 @@ import { AuthError, GoogleIcon } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { clearTokenCache } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
-import { getErrorMessage } from "@/lib/format";
+import { friendlyOAuthError, getErrorMessage } from "@/lib/format";
 import { loginSchema, type LoginValues } from "@/lib/validations";
 import { getDashboardPath } from "@/lib/dashboard";
 import { sanitizeCallbackUrl } from "@/lib/security";
@@ -31,9 +31,15 @@ function friendlyAuthError(message?: string): string {
   return message || "We couldn't sign you in. Please try again.";
 }
 
-export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
+export function LoginForm({
+  callbackUrl,
+  initialError,
+}: {
+  callbackUrl?: string;
+  initialError?: string | null;
+}) {
   const router = useRouter();
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(initialError ?? null);
   const [showPassword, setShowPassword] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
@@ -84,13 +90,16 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: `${window.location.origin}/dashboard`,
+        errorCallbackURL: `${window.location.origin}/login`,
       });
       if (result?.error) {
-        setFormError(result.error.message || "Google sign-in is not available right now.");
+        setFormError(
+          friendlyOAuthError(result.error.message) ?? result.error.message ?? "Google sign-in is not available right now.",
+        );
         setGoogleLoading(false);
       }
     } catch (error) {
-      setFormError(getErrorMessage(error));
+      setFormError(friendlyOAuthError(getErrorMessage(error)) ?? getErrorMessage(error));
       setGoogleLoading(false);
     }
   };
