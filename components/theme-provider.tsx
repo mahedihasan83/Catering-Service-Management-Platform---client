@@ -47,11 +47,12 @@ function ThemeHotkey() {
         return
       }
 
-      if (event.metaKey || event.ctrlKey || event.altKey) {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.isComposing) {
         return
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      // Some browsers/IME or synthetic events emit keydown with no `key` value.
+      if (typeof event.key !== "string" || event.key.toLowerCase() !== "d") {
         return
       }
 
