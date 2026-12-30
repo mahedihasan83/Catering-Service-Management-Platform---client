@@ -33,6 +33,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -249,29 +250,31 @@ export function DashboardShell({
               <ChevronDown className="hidden size-4 text-muted-foreground transition-transform group-data-popup-open:rotate-180 sm:block" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={10} className="w-64 rounded-2xl p-2 shadow-xl">
-              <DropdownMenuLabel className="px-2 py-2">
-                <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
-                <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
-                <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-gold-foreground uppercase">
-                  <ShieldCheck className="size-3" />
-                  {ROLE_LABELS[user.role]}
-                </span>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem render={<Link href={dashboardRoot} />} className="rounded-xl px-2 py-2">
-                <LayoutDashboard className="size-4" /> Dashboard home
-              </DropdownMenuItem>
-              {user.role !== "admin" && (
-                <DropdownMenuItem
-                  render={<Link href={`/dashboard/${user.role}/profile`} />}
-                  className="rounded-xl px-2 py-2"
-                >
-                  <UserRound className="size-4" /> Profile settings
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="px-2 py-2">
+                  <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
+                  <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-gold-foreground uppercase">
+                    <ShieldCheck className="size-3" />
+                    {ROLE_LABELS[user.role]}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem render={<Link href={dashboardRoot} />} className="rounded-xl px-2 py-2">
+                  <LayoutDashboard className="size-4" /> Dashboard home
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuItem render={<Link href="/" />} className="rounded-xl px-2 py-2">
-                <Store className="size-4" /> Back to website
-              </DropdownMenuItem>
+                {user.role !== "admin" && (
+                  <DropdownMenuItem
+                    render={<Link href={`/dashboard/${user.role}/profile`} />}
+                    className="rounded-xl px-2 py-2"
+                  >
+                    <UserRound className="size-4" /> Profile settings
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem render={<Link href="/" />} className="rounded-xl px-2 py-2">
+                  <Store className="size-4" /> Back to website
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onClick={handleLogout} className="rounded-xl px-2 py-2">
                 <LogOut className="size-4" /> Log out

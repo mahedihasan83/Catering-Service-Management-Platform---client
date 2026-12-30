@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -137,78 +138,80 @@ export function Navbar() {
                   <ChevronDown className="size-4 text-muted-foreground transition-transform group-data-popup-open:rotate-180" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" sideOffset={10} className="w-64 rounded-2xl p-2 shadow-xl">
-                  <DropdownMenuLabel className="px-2 py-2">
-                    <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
-                    <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
-                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-gold-foreground uppercase">
-                      <ShieldCheck className="size-3" />
-                      {ROLE_LABELS[(user.role as keyof typeof ROLE_LABELS) ?? "customer"] ?? "Customer"}
-                    </span>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem render={<Link href={dashboardPath} />} className="rounded-xl px-2 py-2">
-                    <LayoutDashboard className="size-4" /> Dashboard
-                  </DropdownMenuItem>
-                  {user.role === "customer" && (
-                    <>
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard/customer/bookings" />}
-                        className="rounded-xl px-2 py-2"
-                      >
-                        <CalendarCheck className="size-4" /> My Bookings
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard/customer/packages" />}
-                        className="rounded-xl px-2 py-2"
-                      >
-                        <Package className="size-4" /> Explore Packages
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard/customer/profile" />}
-                        className="rounded-xl px-2 py-2"
-                      >
-                        <UserRound className="size-4" /> Profile
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  {user.role === "manager" && (
-                    <>
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard/manager/packages" />}
-                        className="rounded-xl px-2 py-2"
-                      >
-                        <Package className="size-4" /> Manage Packages
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard/manager/bookings" />}
-                        className="rounded-xl px-2 py-2"
-                      >
-                        <CalendarCheck className="size-4" /> Booking Requests
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard/manager/profile" />}
-                        className="rounded-xl px-2 py-2"
-                      >
-                        <UserRound className="size-4" /> Business Profile
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  {user.role === "admin" && (
-                    <>
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard/admin/managers" />}
-                        className="rounded-xl px-2 py-2"
-                      >
-                        <Sparkles className="size-4" /> Manage Managers
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        render={<Link href="/dashboard/admin/customers" />}
-                        className="rounded-xl px-2 py-2"
-                      >
-                        <UserRound className="size-4" /> Manage Customers
-                      </DropdownMenuItem>
-                    </>
-                  )}
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="px-2 py-2">
+                      <span className="block truncate text-sm font-semibold text-foreground">{user.name}</span>
+                      <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
+                      <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide text-gold-foreground uppercase">
+                        <ShieldCheck className="size-3" />
+                        {ROLE_LABELS[(user.role as keyof typeof ROLE_LABELS) ?? "customer"] ?? "Customer"}
+                      </span>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem render={<Link href={dashboardPath} />} className="rounded-xl px-2 py-2">
+                      <LayoutDashboard className="size-4" /> Dashboard
+                    </DropdownMenuItem>
+                    {user.role === "customer" && (
+                      <>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard/customer/bookings" />}
+                          className="rounded-xl px-2 py-2"
+                        >
+                          <CalendarCheck className="size-4" /> My Bookings
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard/customer/packages" />}
+                          className="rounded-xl px-2 py-2"
+                        >
+                          <Package className="size-4" /> Explore Packages
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard/customer/profile" />}
+                          className="rounded-xl px-2 py-2"
+                        >
+                          <UserRound className="size-4" /> Profile
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                    {user.role === "manager" && (
+                      <>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard/manager/packages" />}
+                          className="rounded-xl px-2 py-2"
+                        >
+                          <Package className="size-4" /> Manage Packages
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard/manager/bookings" />}
+                          className="rounded-xl px-2 py-2"
+                        >
+                          <CalendarCheck className="size-4" /> Booking Requests
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard/manager/profile" />}
+                          className="rounded-xl px-2 py-2"
+                        >
+                          <UserRound className="size-4" /> Business Profile
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                    {user.role === "admin" && (
+                      <>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard/admin/managers" />}
+                          className="rounded-xl px-2 py-2"
+                        >
+                          <Sparkles className="size-4" /> Manage Managers
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          render={<Link href="/dashboard/admin/customers" />}
+                          className="rounded-xl px-2 py-2"
+                        >
+                          <UserRound className="size-4" /> Manage Customers
+                        </DropdownMenuItem>
+                      </>
+                    )}
+                  </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     variant="destructive"
