@@ -46,7 +46,7 @@ export function ManagerOverviewClient() {
 
   return (
     <div className="space-y-6">
-      {/* Greeting */}
+      
       <section className="relative overflow-hidden rounded-[1.6rem] bg-sidebar px-6 py-7 text-sidebar-foreground sm:px-8">
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
         <div className="pointer-events-none absolute -top-24 -right-10 size-72 rounded-full bg-gold/25 blur-3xl" aria-hidden="true" />
@@ -81,7 +81,7 @@ export function ManagerOverviewClient() {
         </div>
       </section>
 
-      {/* Stats */}
+      
       <section aria-label="Business statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {loading && !data ? (
           Array.from({ length: 8 }).map((_, index) => <CardSkeleton key={index} className="h-[8.25rem]" />)
@@ -147,7 +147,7 @@ export function ManagerOverviewClient() {
         )}
       </section>
 
-      {/* Charts */}
+      
       <section className="grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
         <div className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
@@ -192,7 +192,7 @@ export function ManagerOverviewClient() {
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[1.25fr_0.75fr]">
-        {/* Recent bookings */}
+        
         <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -265,7 +265,7 @@ export function ManagerOverviewClient() {
         </section>
 
         <div className="space-y-5">
-          {/* Awaiting payment */}
+          
           <section className="rounded-[1.5rem] border border-gold/35 bg-gradient-to-br from-gold-soft/50 to-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <div>
@@ -321,7 +321,7 @@ export function ManagerOverviewClient() {
             </p>
           </section>
 
-          {/* Top packages */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
             <p className="text-[0.66rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
               Performance

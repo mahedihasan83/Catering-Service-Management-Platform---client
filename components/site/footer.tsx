@@ -184,7 +184,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Newsletter */}
+        
         <div className="mt-14 grid gap-6 rounded-3xl border border-sidebar-border bg-sidebar-accent/35 p-6 sm:p-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
           <div>
             <p className="eyebrow text-gold">The CaterPro Letter</p>

@@ -212,7 +212,7 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
         <ArrowLeft className="size-4" /> Back to booking requests
       </Link>
 
-      {/* Header */}
+      
       <section className="overflow-hidden rounded-[1.6rem] border border-border/80 bg-card shadow-[0_22px_50px_-38px_rgba(24,45,35,0.55)]">
         <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center">
           <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-secondary sm:h-36 sm:w-56">
@@ -279,7 +279,7 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
 
       <div className="grid items-start gap-5 lg:grid-cols-[1.18fr_0.82fr]">
         <div className="space-y-5">
-          {/* Action panel */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
             <p className="text-[0.64rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
               Manager actions
@@ -412,7 +412,7 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
             )}
           </section>
 
-          {/* Event details */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
             <h3 className="font-heading text-xl font-medium text-foreground">Event details</h3>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -452,9 +452,9 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
           </section>
         </div>
 
-        {/* Right column */}
+        
         <aside className="space-y-5 lg:sticky lg:top-24">
-          {/* Customer card */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5">
             <p className="text-[0.64rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">Customer</p>
             <div className="mt-3.5 flex items-center gap-3.5">
@@ -482,7 +482,7 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
             </div>
           </section>
 
-          {/* Payment summary */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[0.64rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
@@ -545,7 +545,7 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
         </aside>
       </div>
 
-      {/* Accept confirm */}
+      
       <ConfirmDialog
         open={acceptOpen}
         onOpenChange={setAcceptOpen}
@@ -562,7 +562,7 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
         onConfirm={handleAccept}
       />
 
-      {/* Advance confirm */}
+      
       <ConfirmDialog
         open={advanceOpen}
         onOpenChange={setAdvanceOpen}
@@ -573,7 +573,7 @@ export function ManagerBookingDetailClient({ id }: { id: string }) {
         onConfirm={handleAdvance}
       />
 
-      {/* Reject dialog */}
+      
       <Dialog
         open={rejectOpen}
         onOpenChange={(open) => {

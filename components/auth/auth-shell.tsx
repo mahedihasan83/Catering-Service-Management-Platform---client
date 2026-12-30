@@ -39,7 +39,7 @@ export function AuthShell({
 }) {
   return (
     <div className="container-x grid max-w-6xl items-stretch gap-8 py-6 lg:grid-cols-[0.96fr_1.04fr] lg:gap-12 lg:py-10">
-      {/* Visual panel */}
+      
       <div className="relative hidden overflow-hidden rounded-[2rem] bg-sidebar p-9 text-sidebar-foreground lg:flex lg:flex-col lg:justify-between">
         <SafeImage
           src={IMAGES.heroMain}
@@ -83,7 +83,7 @@ export function AuthShell({
         </div>
       </div>
 
-      {/* Form panel */}
+      
       <div className="mx-auto flex w-full max-w-lg flex-col justify-center rounded-[2rem] border border-border/80 bg-card p-6 shadow-[0_30px_70px_-45px_rgba(24,45,35,0.55)] sm:p-9">
         <span className="eyebrow">
           <span className="inline-block h-px w-6 bg-gold" aria-hidden="true" />

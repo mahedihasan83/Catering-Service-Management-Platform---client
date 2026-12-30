@@ -120,7 +120,7 @@ function PackageDetails({
         </Link>
 
         <div className="mt-7 grid items-start gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
-          {/* Left: gallery + overview */}
+          
           <div>
             <div className="relative overflow-hidden rounded-[1.8rem] border border-border/70 bg-secondary shadow-[0_30px_60px_-40px_rgba(24,45,35,0.55)]">
               <div className="aspect-[16/10] w-full">
@@ -206,7 +206,7 @@ function PackageDetails({
               </div>
             </div>
 
-            {/* Included menu */}
+            
             <section className="mt-12" aria-labelledby="menu-heading">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -286,7 +286,7 @@ function PackageDetails({
             )}
           </div>
 
-          {/* Right: booking card + manager */}
+          
           <aside className="space-y-5 lg:sticky lg:top-24">
             <div className="overflow-hidden rounded-[1.8rem] border border-border/80 bg-card shadow-[0_28px_60px_-38px_rgba(24,45,35,0.55)]">
               <div className="border-b border-border/70 bg-secondary/40 px-6 py-5">
@@ -349,7 +349,7 @@ function PackageDetails({
               </div>
             </div>
 
-            {/* Manager card */}
+            
             <div className="rounded-[1.8rem] border border-border/80 bg-card p-5">
               <p className="text-[0.68rem] font-semibold tracking-[0.16em] text-muted-foreground uppercase">
                 Catered by

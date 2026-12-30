@@ -42,7 +42,7 @@ export function ConfirmDialog({
       await onConfirm();
       onOpenChange(false);
     } catch {
-      // Error feedback is handled by the caller's toast
+      
     } finally {
       setBusy(false);
     }

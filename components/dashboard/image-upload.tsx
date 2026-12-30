@@ -12,11 +12,11 @@ import { cn } from "@/lib/utils";
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 const MAX_BYTES = 5 * 1024 * 1024;
 
-/**
- * Image picker with two ways to set a value:
- * 1. Upload a file → goes to /api/upload (ImgBB key stays on the server)
- * 2. Paste a direct image URL
- */
+
+
+
+
+
 export function ImageUpload({
   value,
   onChange,
@@ -126,7 +126,7 @@ export function ImageUpload({
           {hasValue && !previewFailed ? (
             <>
               <div className={cn("w-full overflow-hidden bg-secondary", aspect)}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                
                 <img
                   src={value}
                   alt={`${label} preview`}

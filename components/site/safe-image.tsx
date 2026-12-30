@@ -34,7 +34,7 @@ export function SafeImage({
 
   return (
     <div className={cn("relative size-full overflow-hidden", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      
       <img
         src={src}
         alt={alt}

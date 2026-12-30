@@ -1,8 +1,8 @@
-/**
- * Returns a safe, same-origin relative path for post-login redirects.
- * Rejects protocol-relative URLs, backslash tricks, control characters and
- * encoded slash prefixes so a crafted `?callbackUrl=` can never redirect off-site.
- */
+
+
+
+
+
 export function sanitizeCallbackUrl(callbackUrl?: string | null): string | undefined {
   if (!callbackUrl) return undefined;
 
@@ -68,10 +68,10 @@ const IMAGE_SIGNATURES: Array<{ type: string; matches: (bytes: Uint8Array) => bo
   },
 ];
 
-/**
- * Detect an image format from the file's magic bytes so a renamed HTML/script
- * file cannot be uploaded by spoofing its multipart Content-Type.
- */
+
+
+
+
 export function detectImageMime(bytes: Uint8Array): string | null {
   const match = IMAGE_SIGNATURES.find((signature) => signature.matches(bytes));
   return match?.type ?? null;

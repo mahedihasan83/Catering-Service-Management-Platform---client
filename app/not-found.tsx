@@ -41,7 +41,7 @@ export default function NotFound() {
       <main className="flex-1">
         <section className="container-x py-16 sm:py-24">
           <div className="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
-            {/* Editorial panel */}
+            
             <div className="relative overflow-hidden rounded-[1.75rem] bg-sidebar px-7 py-12 text-sidebar-foreground sm:px-10 sm:py-14">
               <div className="paper-grain pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
               <div className="pointer-events-none absolute -top-20 -right-12 size-64 rounded-full bg-gold/25 blur-3xl" aria-hidden="true" />
@@ -81,7 +81,7 @@ export default function NotFound() {
               </div>
             </div>
 
-            {/* Suggestions */}
+            
             <div>
               <p className="eyebrow text-primary">
                 <span className="inline-block h-px w-6 bg-gold" aria-hidden="true" /> Popular destinations

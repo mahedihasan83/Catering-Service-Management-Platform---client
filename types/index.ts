@@ -1,5 +1,5 @@
-// ── Shared domain types for the CaterPro client ──────────────────────────────
-// These mirror the Express API contract documented in docs/API_CONTRACT.md
+
+
 
 export type Role = "customer" | "manager" | "admin";
 
@@ -12,7 +12,7 @@ export interface AppUser {
   role: Role;
   phone?: string | null;
   address?: string | null;
-  // Catering business fields (used by managers)
+  
   businessName?: string | null;
   businessDescription?: string | null;
   contactNumber?: string | null;

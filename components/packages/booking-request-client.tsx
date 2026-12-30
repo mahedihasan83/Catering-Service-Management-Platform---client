@@ -99,7 +99,7 @@ export function BookingRequestClient({ packageId, user }: BookingRequestClientPr
 
     setSubmitting(true);
     try {
-      // Only event details are sent — the server computes the total from the package price
+      
       const booking = await api.bookings.create({
         packageId: pkg.id,
         eventType: values.eventType,
@@ -198,7 +198,7 @@ export function BookingRequestClient({ packageId, user }: BookingRequestClientPr
       </div>
 
       <div className="mt-9 grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-        {/* Form */}
+        
         <form
           onSubmit={handleSubmit(onSubmit)}
           noValidate
@@ -367,7 +367,7 @@ export function BookingRequestClient({ packageId, user }: BookingRequestClientPr
           </div>
         </form>
 
-        {/* Summary */}
+        
         <aside className="space-y-5 lg:sticky lg:top-24">
           <div className="overflow-hidden rounded-[1.8rem] border border-border/80 bg-card shadow-[0_24px_55px_-40px_rgba(24,45,35,0.55)]">
             <div className="flex gap-4 border-b border-border/70 p-5">

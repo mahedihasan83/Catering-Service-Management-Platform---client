@@ -1,16 +1,16 @@
-// ─────────────────────────────────────────────────────────────────────────────
-// CaterPro API adapter
-//
-// The Express API (see docs/API_CONTRACT.md) speaks its own wire format:
-//   • list endpoints answer `{ success, data: T[], meta: { pagination } }`
-//   • booking / payment / transaction statuses are Title Case ("Completed")
-//   • bookings are flat (`eventLocation`, `customerName`, `packageSnapshot`)
-//
-// The UI is written against the normalized shapes in `types/index.ts`
-// (`Paginated<T>`, lowercase statuses, `booking.location`, `booking.customer`…).
-// This module is the single place where the two meet, so components never have
-// to know about the wire format.
-// ─────────────────────────────────────────────────────────────────────────────
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 import type {
   AdminOverview,
@@ -34,7 +34,7 @@ import type {
 
 type AnyRecord = Record<string, any>;
 
-// ── Status translation ───────────────────────────────────────────────────────
+
 
 const BOOKING_STATUS_TO_SERVER: Record<BookingStatus, string> = {
   pending: "Pending",
@@ -69,7 +69,7 @@ function normalizeKey(value: unknown): string {
     .replace(/[\s-]+/g, "_");
 }
 
-/** Client status  →  API status ("in_progress" → "In Progress"). */
+
 export function serverBookingStatus(status: BookingStatus | string): string {
   return BOOKING_STATUS_TO_SERVER[status as BookingStatus] ?? String(status);
 }
@@ -82,7 +82,7 @@ export function serverTransactionStatus(status: TransactionStatus | string): str
   return TRANSACTION_STATUS_TO_SERVER[status as TransactionStatus] ?? String(status);
 }
 
-/** API status  →  client status ("In Progress" | "in progress" → "in_progress"). */
+
 export function tryClientBookingStatus(value: unknown): BookingStatus | null {
   const key = normalizeKey(value);
   const match = (Object.keys(BOOKING_STATUS_TO_SERVER) as BookingStatus[]).find(
@@ -111,12 +111,12 @@ export function clientTransactionStatus(value: unknown): TransactionStatus {
   return match ?? "pending";
 }
 
-// ── Pagination ───────────────────────────────────────────────────────────────
 
-/**
- * Wraps a `data[]` payload plus the API `meta` block into the `Paginated<T>`
- * shape the UI consumes. The API uses both `meta.pagination` and a flat `meta`.
- */
+
+
+
+
+
 export function paginate<T>(items: T[], meta?: unknown): Paginated<T> {
   const block = (meta ?? {}) as AnyRecord;
   const source = (block.pagination ?? block) as AnyRecord;
@@ -136,7 +136,7 @@ export function paginate<T>(items: T[], meta?: unknown): Paginated<T> {
   } as Paginated<T>;
 }
 
-// ── Entities ─────────────────────────────────────────────────────────────────
+
 
 export function mapMenuItem(item: AnyRecord) {
   return {
@@ -395,7 +395,7 @@ export function mapReviews(items: unknown): Review[] {
   return Array.isArray(items) ? items.map(mapReview) : [];
 }
 
-// ── Directory records (admin console) ────────────────────────────────────────
+
 
 export function mapManager(raw: AnyRecord): ManagerProfile {
   const user = raw.user ?? {};
@@ -455,7 +455,7 @@ export function mapCustomers(items: unknown): CustomerProfile[] {
   return Array.isArray(items) ? items.map(mapCustomer) : [];
 }
 
-// ── Dashboard overviews ──────────────────────────────────────────────────────
+
 
 function distributionToBreakdown(rows: unknown, labelKey = "status") {
   if (!Array.isArray(rows)) return [];
@@ -558,7 +558,7 @@ export function mapAdminOverview(raw: AnyRecord): AdminOverview {
   } as AdminOverview;
 }
 
-// ── Payment dashboards ───────────────────────────────────────────────────────
+
 
 export function mapManagerPayments(data: unknown, meta: unknown): ManagerPaymentsResponse {
   const block = (meta ?? {}) as AnyRecord;
@@ -617,11 +617,11 @@ export function mapAdminTransactions(data: unknown, meta: unknown): AdminTransac
   };
 }
 
-// ── Request shaping ──────────────────────────────────────────────────────────
+
 
 const SERVER_MENU_CATEGORIES = ["Appetizer", "Main Course", "Dessert", "Beverage", "Snacks", "Others"] as const;
 
-/** Map any legacy/free-form food category onto the server's strict enum. */
+
 export function serverMenuCategory(value: unknown): (typeof SERVER_MENU_CATEGORIES)[number] {
   const key = String(value ?? "")
     .trim()
@@ -633,7 +633,7 @@ export function serverMenuCategory(value: unknown): (typeof SERVER_MENU_CATEGORI
   return "Others";
 }
 
-/** Menu item payloads must always satisfy the API schema (description ≥ 2 chars). */
+
 export function toServerMenuItems(items: unknown) {
   if (!Array.isArray(items)) return [];
   return items.map((item: AnyRecord) => {
@@ -648,7 +648,7 @@ export function toServerMenuItems(items: unknown) {
   });
 }
 
-/** `PackageInput` (UI) → `packageCreateSchema` / `packageUpdateSchema` (API). */
+
 export function toServerPackage(payload: AnyRecord) {
   const body: AnyRecord = {
     name: payload.name,
@@ -666,7 +666,7 @@ export function toServerPackage(payload: AnyRecord) {
   return body;
 }
 
-/** `BookingInput` (UI) → `bookingCreateSchema` (API). */
+
 export function toServerBooking(payload: AnyRecord) {
   return {
     packageId: payload.packageId,
@@ -679,7 +679,7 @@ export function toServerBooking(payload: AnyRecord) {
   };
 }
 
-/** Category form (UI) → `categoryCreateSchema` / `categoryUpdateSchema` (API). */
+
 export function toServerCategory(payload: AnyRecord) {
   const name = String(payload.name ?? "").trim();
   const description = String(payload.description ?? "").trim();
@@ -694,7 +694,7 @@ export function toServerCategory(payload: AnyRecord) {
   return body;
 }
 
-/** Ensure paged list limits stay within what each API endpoint accepts. */
+
 export function clampLimit(limit: number | undefined, fallback: number, max: number): number {
   const value = Number(limit);
   if (!Number.isFinite(value) || value <= 0) return fallback;

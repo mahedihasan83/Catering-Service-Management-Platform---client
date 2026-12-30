@@ -86,7 +86,7 @@ export function PackageForm({ packageId }: { packageId?: string }) {
 
   const { fields, append, remove } = useFieldArray({ control, name: "menuItems" });
 
-  // Hydrate the form when editing an existing package
+  
   useEffect(() => {
     if (!existing) return;
     reset({
@@ -201,7 +201,7 @@ export function PackageForm({ packageId }: { packageId?: string }) {
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid items-start gap-5 xl:grid-cols-[1.25fr_0.75fr]">
         <div className="space-y-5">
-          {/* Basics */}
+          
           <section className="rounded-[1.6rem] border border-border/80 bg-card p-5 sm:p-6">
             <div className="flex items-center gap-3 border-b border-border/70 pb-4">
               <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -333,7 +333,7 @@ export function PackageForm({ packageId }: { packageId?: string }) {
             </div>
           </section>
 
-          {/* Menu items */}
+          
           <section className="rounded-[1.6rem] border border-border/80 bg-card p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
               <div className="flex items-center gap-3">
@@ -477,7 +477,7 @@ export function PackageForm({ packageId }: { packageId?: string }) {
           </section>
         </div>
 
-        {/* Sidebar */}
+        
         <aside className="space-y-5 xl:sticky xl:top-24">
           <section className="rounded-[1.6rem] border border-border/80 bg-card p-5">
             <p className="flex items-center gap-2 text-[0.66rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">

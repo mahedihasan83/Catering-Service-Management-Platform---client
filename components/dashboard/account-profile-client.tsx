@@ -108,7 +108,7 @@ export function AccountProfileClient() {
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[0.82fr_1.18fr]">
-      {/* Identity card */}
+      
       <section className="rounded-[1.5rem] border border-border/80 bg-card p-6 text-center">
         <div className="relative mx-auto w-fit">
           <UserAvatar name={user.name} image={image || user.image} className="size-24 text-2xl ring-4 ring-secondary" />
@@ -162,7 +162,7 @@ export function AccountProfileClient() {
         </div>
       </section>
 
-      {/* Form */}
+      
       <section className="rounded-[1.5rem] border border-border/80 bg-card p-6 sm:p-7">
         <p className="text-[0.66rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
           Personal information

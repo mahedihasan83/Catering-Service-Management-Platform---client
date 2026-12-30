@@ -94,7 +94,7 @@ export default function AboutPage() {
         description="CaterPro is an online catering service management platform that connects hosts with verified catering businesses — bringing discovery, booking coordination and secure post-service payment into one calm, organised place."
       />
 
-      {/* Story */}
+      
       <section className="py-20 lg:py-24">
         <div className="container-x grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <Reveal>
@@ -161,7 +161,7 @@ export default function AboutPage() {
 
       <HowItWorks />
 
-      {/* Values */}
+      
       <section className="py-20 lg:py-24">
         <div className="container-x">
           <Reveal>
@@ -192,7 +192,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Partners */}
+      
       <section id="partners" className="scroll-mt-24 border-y border-border/70 bg-secondary/40 py-20 lg:py-24">
         <div className="container-x grid items-center gap-10 lg:grid-cols-[1fr_0.9fr]">
           <Reveal>
@@ -250,7 +250,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* FAQ */}
+      
       <section id="faq" className="scroll-mt-24 py-20 lg:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <Reveal>

@@ -270,7 +270,7 @@ export function AdminPackageEditDialog({
             </div>
           </div>
 
-          {/* Flags */}
+          
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-secondary/40 px-4 py-3">
               <span>
@@ -288,7 +288,7 @@ export function AdminPackageEditDialog({
             </label>
           </div>
 
-          {/* Menu items */}
+          
           <div>
             <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-4">
               <div>

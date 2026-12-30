@@ -40,7 +40,7 @@ export function CustomerOverviewClient() {
 
   return (
     <div className="space-y-6">
-      {/* Greeting banner */}
+      
       <section className="relative overflow-hidden rounded-[1.6rem] bg-sidebar px-6 py-7 text-sidebar-foreground sm:px-8">
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
         <div
@@ -78,7 +78,7 @@ export function CustomerOverviewClient() {
         </div>
       </section>
 
-      {/* Stats */}
+      
       <section aria-label="Booking statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {loading && !data ? (
           Array.from({ length: 5 }).map((_, index) => <CardSkeleton key={index} className="h-[8.25rem]" />)
@@ -123,7 +123,7 @@ export function CustomerOverviewClient() {
         )}
       </section>
 
-      {/* Charts */}
+      
       <section className="grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
         <div className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
@@ -165,7 +165,7 @@ export function CustomerOverviewClient() {
         </div>
       </section>
 
-      {/* Recent bookings */}
+      
       <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -237,7 +237,7 @@ export function CustomerOverviewClient() {
         </div>
       </section>
 
-      {/* Quick links */}
+      
       <section className="grid gap-4 sm:grid-cols-3">
         {[
           {

@@ -99,7 +99,7 @@ export function BusinessProfileClient() {
         businessImage: business.businessImage ?? "",
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [profileData, user?.id]);
 
   const savePersonal = async (values: ProfileValues) => {
@@ -176,14 +176,14 @@ export function BusinessProfileClient() {
 
   return (
     <div className="space-y-5">
-      {/* Business preview banner */}
+      
       <section className="relative overflow-hidden rounded-[1.6rem] bg-sidebar px-6 py-7 text-sidebar-foreground sm:px-8">
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
         <div className="pointer-events-none absolute -top-24 -right-10 size-72 rounded-full bg-gold/25 blur-3xl" aria-hidden="true" />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-sidebar-border bg-sidebar-accent">
             {businessImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
+              
               <img src={businessImage} alt={businessName || "Business logo"} className="size-full object-cover" />
             ) : (
               <Building2 className="size-8 text-gold" />
@@ -222,7 +222,7 @@ export function BusinessProfileClient() {
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_0.85fr]">
-        {/* Business profile */}
+        
         <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
           <div className="flex items-center gap-3 border-b border-border/70 pb-4">
             <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -337,7 +337,7 @@ export function BusinessProfileClient() {
           </form>
         </section>
 
-        {/* Personal profile */}
+        
         <div className="space-y-5">
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
             <div className="flex items-center gap-3 border-b border-border/70 pb-4">

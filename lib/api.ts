@@ -65,17 +65,17 @@ export class ApiError extends Error {
   }
 }
 
-// ── JWT handling ─────────────────────────────────────────────────────────────
-// BetterAuth's JWT plugin exposes a signed token at GET /api/auth/token.
-// We attach it as `Authorization: Bearer <jwt>` on every protected API request.
-// The Express server verifies it against BetterAuth's JWKS endpoint.
+
+
+
+
 
 let tokenCache: { token: string; expiresAt: number } | null = null;
 let tokenPromise: Promise<string | null> | null = null;
 let tokenGeneration = 0;
-// Avoid hitting the JWT endpoint for signed-out guests (which would log a 401
-// in the browser console). We probe the session endpoint first and cache only
-// the "no session" answer briefly.
+
+
+
 let guestProbeUntil = 0;
 let sessionProbePromise: Promise<boolean> | null = null;
 
@@ -106,7 +106,7 @@ async function hasSession(): Promise<boolean> {
 
   const probe = (async () => {
     try {
-      // This endpoint returns 200 with `null` for signed-out visitors.
+      
       const res = await fetch("/api/auth/get-session", {
         method: "GET",
         credentials: "include",
@@ -144,7 +144,7 @@ export async function getJwtToken(forceRefresh = false): Promise<string | null> 
     try {
       if (!(await hasSession())) return null;
       if (generation !== tokenGeneration) return null;
-      // Always call the Next.js host that owns BetterAuth using a same-origin path.
+      
       const res = await fetch("/api/auth/token", {
         method: "GET",
         credentials: "include",
@@ -154,7 +154,7 @@ export async function getJwtToken(forceRefresh = false): Promise<string | null> 
       const json = (await res.json()) as { token?: string; data?: { token?: string } };
       const token = json.token ?? json.data?.token ?? null;
       if (!token) return null;
-      // A logout/login may have happened while this request was in flight.
+      
       if (generation !== tokenGeneration) return null;
       tokenCache = { token, expiresAt: decodeJwtExpiry(token) };
       return token;
@@ -171,7 +171,7 @@ export async function getJwtToken(forceRefresh = false): Promise<string | null> 
   return tokenPromise;
 }
 
-// ── Core request helper ──────────────────────────────────────────────────────
+
 
 type QueryValue = string | number | boolean | undefined | null;
 type AuthMode = "required" | "optional" | "none";
@@ -251,7 +251,7 @@ async function sendRequest(path: string, options: RequestOptions = {}): Promise<
 
   let res = await execute(false);
 
-  // Token may have been minted before a session refresh — retry once with a fresh token
+  
   if (res.status === 401 && auth !== "none") {
     clearTokenCache();
     const freshToken = await getJwtToken(true);
@@ -303,10 +303,10 @@ async function fetchWishlist(): Promise<Package[]> {
   return mapPackages(data);
 }
 
-// ── Typed API surface ────────────────────────────────────────────────────────
+
 
 export const api = {
-  // Public
+  
   packages: {
     list: async (query: PackageQuery = {}): Promise<Paginated<Package>> => {
       if (query.featured) {
@@ -369,7 +369,7 @@ export const api = {
     },
   },
 
-  // AI assistant (works for guests; JWT attached when signed in)
+  
   ai: {
     chat: async (payload: { message: string; history: AiChatMessage[] }): Promise<AiChatResponse> => {
       const { data } = await requestWithMeta<Record<string, unknown>>("/ai/chat", {
@@ -393,7 +393,7 @@ export const api = {
     },
   },
 
-  // Bookings (customer creates; server computes the total amount)
+  
   bookings: {
     create: async (payload: BookingInput): Promise<Booking> => {
       const { data } = await requestWithMeta<Record<string, unknown>>("/bookings", {
@@ -404,7 +404,7 @@ export const api = {
     },
   },
 
-  // Payments
+  
   payments: {
     initiate: async (bookingId: string) => {
       const { data } = await requestWithMeta<Record<string, unknown>>("/payments/initiate", {
@@ -445,7 +445,7 @@ export const api = {
     },
   },
 
-  // Customer dashboard
+  
   customer: {
     overview: async (): Promise<CustomerOverview> => {
       const { data } = await requestWithMeta<Record<string, unknown>>("/customer/overview");
@@ -489,7 +489,7 @@ export const api = {
             method: "DELETE",
           });
         } catch (error) {
-          // Already removed by another tab/request — treat as success.
+          
           if (!(error instanceof ApiError && error.status === 404)) throw error;
         }
         return { wishlisted: false };
@@ -511,7 +511,7 @@ export const api = {
     },
   },
 
-  // Manager dashboard
+  
   manager: {
     profile: async (): Promise<ManagerProfileResponse> => {
       const { data } = await requestWithMeta<Record<string, unknown>>("/manager/profile");
@@ -646,7 +646,7 @@ export const api = {
     },
   },
 
-  // Admin dashboard
+  
   admin: {
     overview: async (): Promise<AdminOverview> => {
       const { data } = await requestWithMeta<Record<string, unknown>>("/admin/overview");
@@ -949,12 +949,12 @@ export const api = {
   },
 };
 
-// ── Image upload via Next.js route (keeps ImgBB key server-side) ─────────────
+
 
 export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData();
   formData.append("file", file);
-  // Uploads go through the Next.js route handler so the ImgBB key never reaches the browser
+  
   const res = await fetch("/api/upload", {
     method: "POST",
     body: formData,

@@ -7,15 +7,15 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     rules: {
-      // These effects intentionally synchronize local state with URL/session/browser
-      // state or immediately kick off an async fetch; keep it visible as a warning
-      // instead of failing the lint run.
+      
+      
+      
       "react-hooks/set-state-in-effect": "warn",
     },
   },
-  // Override default ignores of eslint-config-next.
+  
   globalIgnores([
-    // Default ignores of eslint-config-next:
+    
     ".next/**",
     "out/**",
     "build/**",

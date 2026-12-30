@@ -184,8 +184,8 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
     return booking.payment ? [booking.payment] : [];
   }, [booking]);
 
-  // If a payment was just completed on the gateway and the customer comes back,
-  // refresh once when the tab regains focus.
+  
+  
   useEffect(() => {
     const onFocus = () => {
       if (document.visibilityState === "visible") reload();
@@ -291,7 +291,7 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
         <ArrowLeft className="size-4" /> Back to my bookings
       </Link>
 
-      {/* Header */}
+      
       <section className="overflow-hidden rounded-[1.6rem] border border-border/80 bg-card shadow-[0_22px_50px_-38px_rgba(24,45,35,0.55)]">
         <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center">
           <div className="h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-secondary sm:h-36 sm:w-56">
@@ -338,7 +338,7 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
           </div>
         </div>
 
-        {/* Progress */}
+        
         <div className="border-t border-border/70 bg-background/50 px-5 py-6 sm:px-6">
           <p className="mb-4 text-[0.64rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
             Booking progress
@@ -363,9 +363,9 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
       </section>
 
       <div className="grid items-start gap-5 lg:grid-cols-[1.18fr_0.82fr]">
-        {/* Left column */}
+        
         <div className="space-y-5">
-          {/* Payment action */}
+          
           {isCompleted && (
             <section
               className={cn(
@@ -446,7 +446,7 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
             </section>
           )}
 
-          {/* Event + booking details */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
             <h3 className="font-heading text-xl font-medium text-foreground">Event &amp; booking details</h3>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -485,7 +485,7 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
             )}
           </section>
 
-          {/* Payment breakdown */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -551,7 +551,7 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
             )}
           </section>
 
-          {/* Review */}
+          
           {isCompleted && (
             <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
               <div className="flex items-start gap-3">
@@ -581,9 +581,9 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
           )}
         </div>
 
-        {/* Right column */}
+        
         <aside className="space-y-5 lg:sticky lg:top-24">
-          {/* Actions */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5">
             <p className="text-[0.64rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
               Available actions
@@ -630,7 +630,7 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
             )}
           </section>
 
-          {/* Manager card */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5">
             <p className="text-[0.64rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
               Your catering manager
@@ -682,7 +682,7 @@ export function CustomerBookingDetailClient({ id }: { id: string }) {
             </div>
           </section>
 
-          {/* Timeline */}
+          
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5">
             <p className="text-[0.64rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
               Activity

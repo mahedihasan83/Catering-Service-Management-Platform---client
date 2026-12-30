@@ -2,17 +2,17 @@ import { jsPDF } from "jspdf";
 import type { Booking } from "@/types";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 
-/**
- * Optional feature: downloadable approved quotation PDF for a confirmed booking.
- * Totals come straight from the server-computed booking record.
- */
+
+
+
+
 export function downloadQuotationPdf(booking: Booking) {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 48;
   let y = 56;
 
-  // Header band
+  
   doc.setFillColor(31, 77, 58);
   doc.rect(0, 0, pageWidth, 92, "F");
   doc.setTextColor(250, 246, 238);
@@ -58,7 +58,7 @@ export function downloadQuotationPdf(booking: Booking) {
   doc.line(margin, y, pageWidth - margin, y);
   y += 24;
 
-  // Pricing table
+  
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
   doc.setTextColor(31, 77, 58);
@@ -102,7 +102,7 @@ export function downloadQuotationPdf(booking: Booking) {
   );
   y += 28;
 
-  // Menu items
+  
   const menuItems = booking.package?.menuItems ?? [];
   if (menuItems.length > 0) {
     doc.setFont("helvetica", "bold");

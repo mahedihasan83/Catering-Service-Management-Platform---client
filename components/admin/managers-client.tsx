@@ -291,7 +291,7 @@ function ManagerDetailsDialog({
           <ErrorState title="We couldn't load this manager" message={error} onRetry={reload} />
         ) : manager ? (
           <div className="mt-2 space-y-5">
-            {/* Identity */}
+            
             <div className="flex flex-col gap-4 rounded-2xl bg-secondary/35 p-4 sm:flex-row sm:items-center">
               <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-card ring-1 ring-border">
                 {manager.businessImage ? (
@@ -357,7 +357,7 @@ function ManagerDetailsDialog({
               </div>
             </div>
 
-            {/* Packages */}
+            
             <div>
               <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                 <Package className="size-3.5 text-gold" /> Packages ({packages.length})
@@ -402,7 +402,7 @@ function ManagerDetailsDialog({
               )}
             </div>
 
-            {/* Bookings */}
+            
             <div>
               <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                 <CalendarCheck className="size-3.5 text-gold" /> Recent bookings ({bookings.length})

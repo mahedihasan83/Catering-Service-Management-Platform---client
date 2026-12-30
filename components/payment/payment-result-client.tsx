@@ -125,7 +125,7 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
 
   useEffect(() => {
     void verify();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [attempt]);
 
   const bookingLink = bookingId ? `/dashboard/customer/bookings/${bookingId}` : "/dashboard/customer/bookings";
@@ -134,7 +134,7 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
   const booking = verification.booking;
   const copy = COPY[kind];
 
-  // If verification reveals the payment actually succeeded, celebrate regardless of the landing page.
+  
   const effectiveKind: PaymentResultKind = verification.phase === "paid" ? "success" : kind;
 
   if (verification.phase === "verifying") {
@@ -164,7 +164,7 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
     );
   }
 
-  // ── Paid (success) ─────────────────────────────────────────────────────────
+  
   if (effectiveKind === "success" && (verification.phase === "paid" || kind === "success")) {
     if (verification.phase === "paid") {
       return (
@@ -260,7 +260,7 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
     }
   }
 
-  // ── Verification errored ───────────────────────────────────────────────────
+  
   if (verification.phase === "error") {
     return (
       <div className="container-x py-16 sm:py-24">
@@ -297,7 +297,7 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
     );
   }
 
-  // ── Failed or pending (real verification outcome) ─────────────────────────
+  
   if (effectiveKind === "failed" || verification.phase === "failed") {
     return (
       <ResultShell
@@ -340,7 +340,7 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
     );
   }
 
-  // ── Cancel ────────────────────────────────────────────────────────────────
+  
   if (effectiveKind === "cancel") {
     return (
       <ResultShell
@@ -363,7 +363,7 @@ function PaymentResultContent({ kind }: { kind: PaymentResultKind }) {
     );
   }
 
-  // ── Unconfirmed / no booking found ────────────────────────────────────────
+  
   return (
     <ResultShell
       tone="gold"

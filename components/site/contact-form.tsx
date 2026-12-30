@@ -50,7 +50,7 @@ export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
     if (!validate()) return;
     setSubmitting(true);
     try {
-      // Front-end confirmation — partner applications are reviewed by the admin team
+      
       await new Promise((resolve) => setTimeout(resolve, 700));
       setSent(true);
       toast.success("Message sent!", { description: "Our team usually replies within one business day." });

@@ -4,8 +4,8 @@ import { getServerSession } from "@/lib/session";
 
 export const runtime = "nodejs";
 
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
-const MAX_MULTIPART_BYTES = MAX_FILE_BYTES + 512 * 1024; // file + multipart overhead
+const MAX_FILE_BYTES = 5 * 1024 * 1024; 
+const MAX_MULTIPART_BYTES = MAX_FILE_BYTES + 512 * 1024; 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 
 function appOrigins(requestUrl: string): Set<string> {
@@ -13,23 +13,23 @@ function appOrigins(requestUrl: string): Set<string> {
   try {
     origins.add(new URL(requestUrl).origin);
   } catch {
-    // ignore malformed request URL
+    
   }
   for (const value of [process.env.NEXT_PUBLIC_APP_URL, process.env.BETTER_AUTH_URL]) {
     if (!value) continue;
     try {
       origins.add(new URL(value).origin);
     } catch {
-      // ignore malformed env URL
+      
     }
   }
   return origins;
 }
 
-/**
- * Authenticated image upload endpoint.
- * Keeps the ImgBB API key on the server — the browser never sees it.
- */
+
+
+
+
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (origin && !appOrigins(request.url).has(origin)) {
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
 
   try {
     const bytes = Buffer.from(await file.arrayBuffer());
-    // Verify magic bytes so a renamed HTML/SVG/script file cannot spoof an image MIME type.
+    
     const detectedType = detectImageMime(bytes);
     if (!detectedType || detectedType !== file.type) {
       return NextResponse.json(

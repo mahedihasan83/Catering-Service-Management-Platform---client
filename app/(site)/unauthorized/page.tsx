@@ -34,7 +34,7 @@ export default async function UnauthorizedPage({
     <div className="container-x flex min-h-[70vh] items-center justify-center py-16 sm:py-24">
       <div className="relative w-full max-w-3xl overflow-hidden rounded-[1.75rem] border border-border/80 bg-card shadow-[0_34px_70px_-50px_rgba(24,45,35,0.55)]">
         <div className="grid md:grid-cols-[0.42fr_0.58fr]">
-          {/* Visual panel */}
+          
           <div className="relative flex min-h-52 flex-col justify-between overflow-hidden bg-sidebar p-7 text-sidebar-foreground md:min-h-full">
             <div className="paper-grain pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
             <div className="pointer-events-none absolute -top-16 -left-12 size-56 rounded-full bg-gold/25 blur-3xl" aria-hidden="true" />
@@ -64,7 +64,7 @@ export default async function UnauthorizedPage({
             </div>
           </div>
 
-          {/* Content */}
+          
           <div className="p-7 sm:p-9">
             <p className="eyebrow text-primary">
               <span className="inline-block h-px w-6 bg-gold" aria-hidden="true" />

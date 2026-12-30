@@ -10,7 +10,7 @@ export function LogoMark({ className }: { className?: string }) {
       className={cn("size-9 shrink-0", className)}
     >
       <rect width="40" height="40" rx="13" fill="currentColor" className="text-primary" />
-      {/* Serving cloche */}
+      
       <path
         d="M9.5 25.5C9.5 19.7 14.2 15 20 15C25.8 15 30.5 19.7 30.5 25.5H9.5Z"
         fill="#FAF6EE"
@@ -34,7 +34,7 @@ export function Logo({
   compact = false,
 }: {
   className?: string;
-  /** `dark` = dark text for light backgrounds, `light` = light text for dark backgrounds */
+  
   tone?: "dark" | "light";
   href?: string | null;
   compact?: boolean;

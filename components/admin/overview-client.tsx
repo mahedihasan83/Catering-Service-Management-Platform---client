@@ -45,7 +45,7 @@ export function AdminOverviewClient() {
 
   return (
     <div className="space-y-6">
-      {/* Banner */}
+      
       <section className="relative overflow-hidden rounded-[1.6rem] bg-sidebar px-6 py-7 text-sidebar-foreground sm:px-8">
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
         <div className="pointer-events-none absolute -top-24 -right-10 size-72 rounded-full bg-gold/25 blur-3xl" aria-hidden="true" />
@@ -80,7 +80,7 @@ export function AdminOverviewClient() {
         </div>
       </section>
 
-      {/* Stats */}
+      
       <section aria-label="Platform statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {loading && !data ? (
           Array.from({ length: 6 }).map((_, index) => <CardSkeleton key={index} className="h-[8.25rem]" />)
@@ -132,7 +132,7 @@ export function AdminOverviewClient() {
         )}
       </section>
 
-      {/* Charts */}
+      
       <section className="grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
         <div className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
@@ -177,7 +177,7 @@ export function AdminOverviewClient() {
       </section>
 
       <div className="grid items-start gap-5 xl:grid-cols-[1.15fr_0.85fr]">
-        {/* Top packages */}
+        
         <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -234,7 +234,7 @@ export function AdminOverviewClient() {
           </div>
         </section>
 
-        {/* Recent transactions + quick links */}
+        
         <div className="space-y-5">
           <section className="rounded-[1.5rem] border border-border/80 bg-card p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">

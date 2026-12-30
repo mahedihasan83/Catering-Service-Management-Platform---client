@@ -105,7 +105,7 @@ export function AssistantWidget() {
 
   return (
     <>
-      {/* Launcher */}
+      
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -124,7 +124,7 @@ export function AssistantWidget() {
         <span className="sm:hidden">Ask AI</span>
       </button>
 
-      {/* Panel */}
+      
       {open && (
         <section
           role="dialog"
@@ -132,7 +132,7 @@ export function AssistantWidget() {
           aria-label="CaterPro AI Assistant"
           className="fixed right-3 bottom-3 z-50 flex h-[min(38rem,calc(100svh-1.5rem))] w-[min(25rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-[0_30px_80px_-25px_rgba(20,40,30,0.55)] sm:right-6 sm:bottom-6"
         >
-          {/* Header */}
+          
           <header className="relative flex items-center gap-3 bg-sidebar px-5 py-4 text-sidebar-foreground">
             <div className="paper-grain pointer-events-none absolute inset-0 opacity-30" aria-hidden="true" />
             <div className="relative flex size-10 items-center justify-center rounded-2xl bg-sidebar-accent">
@@ -161,7 +161,7 @@ export function AssistantWidget() {
             </button>
           </header>
 
-          {/* Messages */}
+          
           <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-background/60 px-4 py-4">
             {messages.map((message, index) => (
               <div key={index} className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")}>
@@ -187,7 +187,7 @@ export function AssistantWidget() {
                         >
                           <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-secondary">
                             {pkg.image ? (
-                              // eslint-disable-next-line @next/next/no-img-element
+                              
                               <img src={pkg.image} alt={pkg.name} className="size-full object-cover" />
                             ) : (
                               <span className="flex size-full items-center justify-center text-[10px] text-muted-foreground">
@@ -249,7 +249,7 @@ export function AssistantWidget() {
             )}
           </div>
 
-          {/* Composer */}
+          
           <form onSubmit={handleSubmit} className="border-t border-border bg-card px-3 pt-3 pb-2.5">
             <div className="flex items-end gap-2 rounded-2xl border border-input bg-background/70 p-1.5 pl-3.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/15">
               <textarea

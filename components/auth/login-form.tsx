@@ -69,7 +69,7 @@ export function LoginForm({
         return;
       }
 
-      // Drop any JWT cached for a previous account before loading the new profile.
+      
       clearTokenCache();
       const session = await authClient.getSession();
       const role = session.data?.user?.role ?? "customer";

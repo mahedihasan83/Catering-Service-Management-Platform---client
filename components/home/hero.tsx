@@ -19,7 +19,7 @@ const fadeUp = {
 export function Hero() {
   return (
     <section className="relative overflow-hidden">
-      {/* Decorative background */}
+      
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="paper-grain absolute inset-0 opacity-60" />
         <div className="absolute -top-24 -right-24 size-[28rem] rounded-full bg-gold-soft/70 blur-3xl" />
@@ -27,7 +27,7 @@ export function Hero() {
       </div>
 
       <div className="container-x relative grid items-center gap-14 pt-12 pb-16 lg:grid-cols-[1.04fr_0.96fr] lg:gap-16 lg:pt-20 lg:pb-24">
-        {/* Copy */}
+        
         <div>
           <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0}>
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs font-semibold tracking-[0.14em] text-primary uppercase shadow-[0_6px_18px_-12px_rgba(31,77,58,0.6)]">
@@ -119,7 +119,7 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Visual */}
+        
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 24 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -127,7 +127,7 @@ export function Hero() {
           className="relative mx-auto w-full max-w-[34rem] lg:max-w-none"
         >
           <div className="relative">
-            {/* Arch frame */}
+            
             <div className="arch-image relative ml-auto aspect-[4/5] w-[88%] overflow-hidden border-[7px] border-card bg-secondary shadow-[0_40px_80px_-40px_rgba(24,45,35,0.55)]">
               <SafeImage
                 src={IMAGES.heroMain}
@@ -137,7 +137,7 @@ export function Hero() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#12281e]/45 via-transparent to-transparent" />
             </div>
 
-            {/* Secondary small image */}
+            
             <div className="absolute -bottom-5 -left-1 hidden w-[42%] overflow-hidden rounded-[1.6rem] border-[6px] border-card bg-secondary shadow-[0_30px_60px_-30px_rgba(24,45,35,0.55)] sm:block">
               <div className="aspect-[4/3]">
                 <SafeImage
@@ -147,7 +147,7 @@ export function Hero() {
               </div>
             </div>
 
-            {/* Floating: confirmed booking */}
+            
             <motion.div
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
@@ -163,7 +163,7 @@ export function Hero() {
               </div>
             </motion.div>
 
-            {/* Floating: pay after service */}
+            
             <motion.div
               initial={{ opacity: 0, x: 16 }}
               animate={{ opacity: 1, x: 0 }}

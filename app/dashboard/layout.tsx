@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = session.user;
   const role = ((user.role as Role | undefined) ?? "customer") as Role;
 
-  // Deactivated manager accounts cannot use the workspace
+  
   if (role === "manager" && (user as { isActive?: boolean }).isActive === false) {
     redirect("/unauthorized?reason=inactive");
   }

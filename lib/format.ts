@@ -42,7 +42,7 @@ export function todayInputDate(offsetDays = 0): string {
   return format(d, "yyyy-MM-dd");
 }
 
-// ── Status display maps ──────────────────────────────────────────────────────
+
 
 export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
   pending: "Pending",
@@ -102,7 +102,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Admin",
 };
 
-// Kept in sync with the server's MENU_CATEGORIES validation enum.
+
 export const FOOD_CATEGORIES = [
   "Main Course",
   "Appetizer",
@@ -163,19 +163,19 @@ export function getErrorMessage(error: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
-/**
- * Turn the `?error=` code BetterAuth appends after a failed OAuth callback
- * (or the message thrown while starting the social sign-in) into a clear,
- * actionable message. Configuration problems (e.g. a redirect URI that is not
- * registered in Google Cloud Console) are explained instead of showing raw codes.
- */
+
+
+
+
+
+
 export function friendlyOAuthError(code?: string | null, fallback: string | null = null): string | null {
   if (!code) return fallback;
   let decoded = code;
   try {
     decoded = decodeURIComponent(code);
   } catch {
-    // keep the raw value when it is not URI-encoded
+    
   }
   const key = decoded.toLowerCase();
   if (key.includes("access_denied") || key.includes("cancelled") || key.includes("canceled")) {

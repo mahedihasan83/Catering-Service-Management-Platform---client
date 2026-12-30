@@ -51,7 +51,7 @@ function ThemeHotkey() {
         return
       }
 
-      // Some browsers/IME or synthetic events emit keydown with no `key` value.
+      
       if (typeof event.key !== "string" || event.key.toLowerCase() !== "d") {
         return
       }

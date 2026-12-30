@@ -188,13 +188,13 @@ export function DashboardShell({
 
   return (
     <div className="min-h-svh bg-background">
-      {/* Fixed desktop sidebar */}
+      
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[17.5rem] overflow-hidden bg-sidebar text-sidebar-foreground lg:block">
         <div className="paper-grain pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
         <div className="relative h-full">{sidebarContent}</div>
       </aside>
 
-      {/* Mobile drawer */}
+      
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent
           side="left"
@@ -209,7 +209,7 @@ export function DashboardShell({
       </Sheet>
 
       <div className="lg:pl-[17.5rem]">
-        {/* Top bar */}
+        
         <header className="sticky top-0 z-20 flex h-[4.5rem] items-center gap-3 border-b border-border/70 bg-background/85 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <button
             type="button"

@@ -20,7 +20,7 @@ export function UserAvatar({
       )}
     >
       {image ? (
-        // eslint-disable-next-line @next/next/no-img-element
+        
         <img src={image} alt={name ?? "User avatar"} className="size-full object-cover" loading="lazy" />
       ) : (
         <span className={textClassName}>{getInitials(name)}</span>

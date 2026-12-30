@@ -202,7 +202,7 @@
   scrollbar-color: var(--border) transparent;
 }
 
-/* Subtle entrance for elements that do not use Motion */
+
 @keyframes float-soft {
   0%,
   100% {

@@ -64,9 +64,9 @@ export function PackageExplorer() {
     setMaxInput(urlMax);
   }, [urlMin, urlMax]);
 
-  // Keep an up-to-date copy of the intended query string so multiple filter
-  // changes made while Next.js is still navigating cannot overwrite each other
-  // with a stale `searchParams` snapshot.
+  
+  
+  
   const currentSearchString = searchParams.toString();
   const paramsRef = useRef<URLSearchParams | null>(null);
   const lastRequestedRef = useRef<string | null>(null);
@@ -81,8 +81,8 @@ export function PackageExplorer() {
   }, []);
 
   useEffect(() => {
-    // Our own navigation is still in flight (or an intermediate URL from it
-    // arrived) — keep the accumulator ref, it already has the newest filters.
+    
+    
     if (lastRequestedRef.current !== null) {
       if (currentSearchString === lastRequestedRef.current) {
         lastRequestedRef.current = null;
@@ -108,8 +108,8 @@ export function PackageExplorer() {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
-  // While clearing filters, ignore the debounced sync effects so they cannot
-  // re-apply stale URL params after `clearFilters()` navigates to the clean URL.
+  
+  
   const clearingRef = useRef(false);
 
   useEffect(() => {
@@ -118,7 +118,7 @@ export function PackageExplorer() {
     }
   }, [urlQ, urlCategory, urlMin, urlMax, urlSort, urlPage]);
 
-  // Debounced search → URL
+  
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchInput.trim()), 380);
     return () => clearTimeout(timer);
@@ -129,10 +129,10 @@ export function PackageExplorer() {
     if (debouncedSearch !== urlQ) {
       updateParams({ q: debouncedSearch || null });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [debouncedSearch]);
 
-  // Debounced price range → URL
+  
   useEffect(() => {
     const timer = setTimeout(() => {
       if (clearingRef.current) return;
@@ -143,7 +143,7 @@ export function PackageExplorer() {
       }
     }, 600);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [minInput, maxInput]);
 
   const { data: categoryData } = useAsyncData(() => api.categories.list(), []);
@@ -165,7 +165,7 @@ export function PackageExplorer() {
   const queryKey = JSON.stringify(query);
   const { data, loading, error, reload } = useAsyncData(() => api.packages.list(query), [queryKey]);
 
-  // Wishlist (customers only)
+  
   useEffect(() => {
     if (user?.role !== "customer") {
       setWishlistIds([]);
@@ -178,7 +178,7 @@ export function PackageExplorer() {
         if (active) setWishlistIds(items.map((pkg) => pkg.id));
       })
       .catch(() => {
-        /* Wishlist is optional — ignore failures on the public explorer */
+        
       });
     return () => {
       active = false;
@@ -263,7 +263,7 @@ export function PackageExplorer() {
 
   return (
     <div id="package-results" className="container-x scroll-mt-24 py-10 lg:py-14">
-      {/* Filter panel */}
+      
       <div className="rounded-[1.75rem] border border-border/80 bg-card p-4 shadow-[0_18px_45px_-35px_rgba(24,45,35,0.55)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -283,7 +283,7 @@ export function PackageExplorer() {
         </div>
 
         <div className="mt-5 grid gap-3.5 lg:grid-cols-12">
-          {/* Search */}
+          
           <div className="lg:col-span-5">
             <label htmlFor="package-search" className="mb-1.5 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Search packages
@@ -312,7 +312,7 @@ export function PackageExplorer() {
             </div>
           </div>
 
-          {/* Category */}
+          
           <div className="lg:col-span-3">
             <label htmlFor="package-category" className="mb-1.5 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Catering category
@@ -338,7 +338,7 @@ export function PackageExplorer() {
             </div>
           </div>
 
-          {/* Sort */}
+          
           <div className="lg:col-span-4">
             <label htmlFor="package-sort" className="mb-1.5 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Sort by
@@ -360,7 +360,7 @@ export function PackageExplorer() {
             </div>
           </div>
 
-          {/* Price range */}
+          
           <div className="lg:col-span-8">
             <span className="mb-1.5 block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Price range (BDT per person)
@@ -434,7 +434,7 @@ export function PackageExplorer() {
         )}
       </div>
 
-      {/* Results */}
+      
       <div className="mt-8">
         {loading && !data ? (
           <PackageGridSkeleton count={6} />

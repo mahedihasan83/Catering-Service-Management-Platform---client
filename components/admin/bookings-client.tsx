@@ -153,7 +153,7 @@ function BookingDetailsDialog({
           <ErrorState title="We couldn't load this booking" message={error} onRetry={reload} />
         ) : booking ? (
           <div className="mt-2 space-y-5">
-            {/* Summary */}
+            
             <div className="rounded-2xl border border-border/80 bg-background/50 p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-heading text-xl leading-snug font-medium text-foreground">
@@ -192,7 +192,7 @@ function BookingDetailsDialog({
               </div>
             </div>
 
-            {/* Parties */}
+            
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-border/80 bg-card p-4">
                 <p className="text-[0.62rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Customer</p>
@@ -232,7 +232,7 @@ function BookingDetailsDialog({
               </div>
             </div>
 
-            {/* Event */}
+            
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <InfoBlock label="Event location" value={booking.location} icon={MapPin} />
@@ -267,7 +267,7 @@ function BookingDetailsDialog({
               </div>
             )}
 
-            {/* Payments */}
+            
             <div>
               <p className="flex items-center gap-1.5 text-[0.66rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                 <CreditCard className="size-3.5 text-gold" /> Payment records ({payments.length})
@@ -294,7 +294,7 @@ function BookingDetailsDialog({
               )}
             </div>
 
-            {/* Flag management */}
+            
             <div className="rounded-2xl border border-border/80 bg-card p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">

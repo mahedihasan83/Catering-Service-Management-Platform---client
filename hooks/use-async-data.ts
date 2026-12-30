@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { getErrorMessage } from "@/lib/format";
 
-/**
- * Small client-side data fetching helper with loading / error / retry states.
- * Keeps the last successful data while reloading so tables and grids do not flash.
- */
+
+
+
+
 export function useAsyncData<T>(loader: () => Promise<T>, deps: React.DependencyList) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,7 +30,7 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: React.Dependency
     return () => {
       active = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    
   }, [...deps, reloadKey]);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);

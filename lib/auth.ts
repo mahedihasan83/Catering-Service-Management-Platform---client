@@ -18,38 +18,38 @@ if (!authSecret) {
   throw new Error("BETTER_AUTH_SECRET is missing. Add it to your .env file (see .env.example).");
 }
 
-// Windows/local setups sometimes expose a loopback-only resolver (127.0.0.1)
-// that refuses the SRV lookup required by `mongodb+srv://` URIs. Default SRV
-// lookups to public resolvers (override with MONGODB_DNS_SERVERS) so Atlas
-// connections work consistently in both dev and production.
+
+
+
+
 if (mongoUri.startsWith("mongodb+srv://")) {
   const dnsServers = (process.env.MONGODB_DNS_SERVERS ?? "8.8.8.8,1.1.1.1")
     .split(",")
     .map((server) => server.trim())
     .filter(Boolean);
   if (dnsServers.length) {
-    // Node keeps separate c-ares resolvers for callback and promise DNS APIs;
-    // the MongoDB driver resolves SRV records through `node:dns/promises`.
+    
+    
     setDnsCallbackServers(dnsServers);
     setDnsPromiseServers(dnsServers);
   }
 }
 
-// Re-use the MongoClient across Next.js hot reloads in development
+
 const globalForAuth = globalThis as unknown as { __caterproMongo?: MongoClient };
 const mongoClient = globalForAuth.__caterproMongo ?? new MongoClient(mongoUri, { serverSelectionTimeoutMS: 15000 });
 if (process.env.NODE_ENV !== "production") globalForAuth.__caterproMongo = mongoClient;
 
-// Use the database named in MONGODB_URI (e.g. .../caterpro). Atlas SRV URIs copied
-// without a database name would otherwise fall back to the shared "test" database,
-// so default to the CaterPro database used by the Express API.
+
+
+
 function resolveDatabaseName(uri: string): string {
   try {
     const path = new URL(uri).pathname.replace(/^\/+/, "");
     const fromUri = path.split("/")[0];
     if (fromUri) return decodeURIComponent(fromUri);
   } catch {
-    // fall through to default
+    
   }
   return "caterpro";
 }
@@ -90,7 +90,7 @@ export const auth = betterAuth({
     : {},
   user: {
     additionalFields: {
-      // Role & activation can only be changed by the Admin API — never from the client
+      
       role: {
         type: "string",
         required: false,
@@ -103,10 +103,10 @@ export const auth = betterAuth({
         defaultValue: true,
         input: false,
       },
-      // Personal profile fields (safe for the user to update)
+      
       phone: { type: "string", required: false, input: true },
       address: { type: "string", required: false, input: true },
-      // Catering business profile fields (used by managers, editable by the owner)
+      
       businessName: { type: "string", required: false, input: true },
       businessDescription: { type: "string", required: false, input: true },
       contactNumber: { type: "string", required: false, input: true },
@@ -115,20 +115,20 @@ export const auth = betterAuth({
     },
   },
   session: {
-    expiresIn: 60 * 60 * 24 * 7, // 7 days
-    updateAge: 60 * 60 * 24, // refresh session once a day
+    expiresIn: 60 * 60 * 24 * 7, 
+    updateAge: 60 * 60 * 24, 
   },
   advanced: {
     database: {
-      // Match the Express API's BetterAuth setup: plain 32-char hex ids so the
-      // server can look up `user._id` from the JWT `sub` claim.
+      
+      
       generateId: () => randomBytes(16).toString("hex"),
     },
   },
   databaseHooks: {
     user: {
       create: {
-        // Defence in depth: every sign-up starts as an active customer.
+        
         before: async (user) => ({ data: { ...user, role: "customer", isActive: true } }),
       },
     },

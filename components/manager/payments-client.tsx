@@ -86,7 +86,7 @@ export function ManagerPaymentsClient() {
         )}
       </div>
 
-      {/* Awaiting payment */}
+      
       <section className="rounded-[1.5rem] border border-gold/35 bg-gradient-to-br from-gold-soft/45 to-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -145,7 +145,7 @@ export function ManagerPaymentsClient() {
         </p>
       </section>
 
-      {/* Transactions */}
+      
       <section>
         <h3 className="mb-3 font-heading text-xl font-medium text-foreground">All transactions</h3>
         {loading && !data ? (

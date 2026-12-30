@@ -1,5 +1,5 @@
-// Shared marketing imagery & lightweight content for static sections.
-// Everything data-driven (packages, categories, testimonials) is loaded from the API.
+
+
 
 export const IMAGES = {
   heroMain:
