@@ -107,8 +107,10 @@ BetterAuth (`/api/auth/*`); protected API calls are authorised with a short-live
 ### Design system
 - Custom **editorial hospitality** identity: forest-pine green (`#1f4d3a`), saffron gold, warm paper cream, ink and
   terracotta accents; serif display headings (Fraunces), humanist body (Manrope) and mono details (Geist Mono).
-- Forced **light theme** (no dark-mode flash), subtle paper-grain texture, arch imagery, generous rounded cards,
-  asymmetric compositions and motion-enhanced reveals.
+- **Full-site light & dark mode** driven by semantic color tokens (`app/globals.css` `.dark` palette) with
+  system-preference detection, persistent selection, a toggle in the public navbar, auth screens and dashboard
+  top bar, and a `D` keyboard shortcut. Subtle paper-grain texture, arch imagery, generous rounded cards,
+  asymmetric compositions and motion-enhanced reveals work in both themes.
 - Responsive mobile / tablet / desktop layouts, accessible labels/roles, focus-visible rings, reduced-clutter forms.
 - Consistent UX primitives: skeleton loaders, empty states, error-with-retry states, Sonner toasts, confirmation
   dialogs, a real notification center (accepted/rejected/quotation/payment/status updates) and friendly API error
@@ -155,7 +157,7 @@ BetterAuth (`/api/auth/*`); protected API calls are authorised with a short-live
 | `lucide-react` | UI icons (plus custom SVG social/brand icons) |
 | `jspdf` | Client-side quotation PDF export |
 | `date-fns` | Date formatting utilities |
-| `next-themes` | Forced light theme provider |
+| `next-themes` | System-aware light/dark theme provider, toggle and persistence |
 
 ---
 
@@ -187,8 +189,18 @@ Fill in the variables below. Only `NEXT_PUBLIC_*` values reach the browser.
 
 \* Uploads require the key; the paste-URL fallback keeps package/profile forms usable without it.
 
-Google OAuth redirect URI to register in Google Cloud Console:  
-`<BETTER_AUTH_URL>/api/auth/callback/google`
+Google OAuth redirect URI to register in Google Cloud Console (for the OAuth 2.0 **Web application** client that
+owns `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`):  
+`<BETTER_AUTH_URL>/api/auth/callback/google`  
+For local development that is exactly `http://localhost:3000/api/auth/callback/google`.
+
+Also add the matching origin under **Authorized JavaScript origins** (`http://localhost:3000` locally).
+
+> **If Google shows "Error 400: redirect_uri_mismatch"** (or the login screen redirects back with
+> `?error=redirect_uri_mismatch`): the OAuth client does not contain the callback URL printed above. Copy the exact
+> URI into Google Cloud Console → APIs & Services → Credentials → your OAuth 2.0 Client ID → **Authorized redirect
+> URIs**, save, wait a minute and retry. The app now also translates OAuth error codes (`access_denied`,
+> `state_mismatch`, `redirect_uri_mismatch`, etc.) into clear messages on the login/register forms.
 
 ### 3. Run
 ```bash
@@ -304,7 +316,11 @@ handoff documents/
   at the Express API. Verification and "paid" transitions must happen server-side.
 - **ImgBB**: `IMGBB_API_KEY` stays server-side in `/api/upload`; images are served via remote URLs and rendered with
   `SafeImage` (unoptimized to support any external host).
-- **Light theme forced** (`forcedTheme="light"`), so there is no dark-mode inconsistency between devices.
+- **Light & dark themes** ship out of the box: `ThemeProvider` uses `next-themes` (`attribute="class"`,
+  `defaultTheme="system"`, `enableSystem`), remembers the choice in `localStorage`, and exposes `ThemeToggle` +
+  the `D` hotkey. Every page/component uses semantic tokens (`bg-card`, `text-foreground`, `border-border`, etc.)
+  with dedicated dark values in `app/globals.css`, so both themes stay consistent across public pages, auth screens
+  and all dashboards.
 
 ---
 
