@@ -11,6 +11,8 @@ import type {
   ManagerOverview,
   ManagerPaymentsResponse,
   ManagerProfile,
+  ManagerProfileResponse,
+  ManagerProfileUpdateInput,
   Package,
   PackageInput,
   PackageQuery,
@@ -511,6 +513,41 @@ export const api = {
 
   // Manager dashboard
   manager: {
+    profile: async (): Promise<ManagerProfileResponse> => {
+      const { data } = await requestWithMeta<Record<string, unknown>>("/manager/profile");
+      const business = (data?.business ?? null) as ManagerProfileResponse["business"];
+      return {
+        user: (data?.user ?? {}) as Record<string, unknown>,
+        business: business
+          ? {
+              id: String(business.id ?? ""),
+              userId: String(business.userId ?? ""),
+              businessName: String(business.businessName ?? ""),
+              description: String(business.description ?? ""),
+              contactNumber: String(business.contactNumber ?? ""),
+              address: String(business.address ?? ""),
+              businessImage: String(business.businessImage ?? ""),
+              status: String(business.status ?? "active"),
+              createdAt: business.createdAt ?? null,
+              updatedAt: business.updatedAt ?? null,
+            }
+          : null,
+      };
+    },
+    updateProfile: async (payload: ManagerProfileUpdateInput): Promise<ManagerProfileResponse> => {
+      const body: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(payload)) {
+        if (value !== undefined) body[key] = value;
+      }
+      const { data } = await requestWithMeta<Record<string, unknown>>("/manager/profile", {
+        method: "PATCH",
+        body,
+      });
+      return {
+        user: (data?.user ?? {}) as Record<string, unknown>,
+        business: (data?.business ?? null) as ManagerProfileResponse["business"],
+      };
+    },
     overview: async (): Promise<ManagerOverview> => {
       const { data } = await requestWithMeta<Record<string, unknown>>("/manager/overview");
       return mapManagerOverview(data);

@@ -347,6 +347,35 @@ export interface ManagerProfile {
   createdAt?: string;
 }
 
+export interface ManagerBusinessProfile {
+  id: string;
+  userId: string;
+  businessName: string;
+  description: string;
+  contactNumber: string;
+  address: string;
+  businessImage: string;
+  status: string;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface ManagerProfileResponse {
+  user: Record<string, unknown>;
+  business: ManagerBusinessProfile | null;
+}
+
+export interface ManagerProfileUpdateInput {
+  businessName?: string;
+  description?: string;
+  contactNumber?: string;
+  address?: string;
+  businessImage?: string;
+  name?: string;
+  image?: string;
+  phone?: string;
+}
+
 export interface CustomerProfile {
   id: string;
   name: string;

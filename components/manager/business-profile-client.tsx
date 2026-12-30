@@ -22,7 +22,9 @@ import { toast } from "sonner";
 import { ImageUpload } from "@/components/dashboard/image-upload";
 import { UserAvatar } from "@/components/user-avatar";
 import { Button } from "@/components/ui/button";
-import { authClient, useSession } from "@/lib/auth-client";
+import { useAsyncData } from "@/hooks/use-async-data";
+import { api } from "@/lib/api";
+import { useSession } from "@/lib/auth-client";
 import { getErrorMessage } from "@/lib/format";
 import {
   businessProfileSchema,
@@ -41,7 +43,7 @@ function FieldError({ message }: { message?: string }) {
 }
 
 export function BusinessProfileClient() {
-  const { data: session, isPending } = useSession();
+  const { data: session, isPending, refetch } = useSession();
   const router = useRouter();
   const user = session?.user as
     | {
@@ -51,13 +53,9 @@ export function BusinessProfileClient() {
         image?: string | null;
         phone?: string | null;
         address?: string | null;
-        businessName?: string | null;
-        businessDescription?: string | null;
-        contactNumber?: string | null;
-        businessAddress?: string | null;
-        businessImage?: string | null;
       }
     | undefined;
+  const { data: profileData, loading: profileLoading } = useAsyncData(() => api.manager.profile(), []);
 
   const personalForm = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
@@ -78,38 +76,43 @@ export function BusinessProfileClient() {
   });
 
   useEffect(() => {
-    if (!user) return;
+    if (!user && !profileData) return;
+    const serverUser = (profileData?.user ?? {}) as Record<string, unknown>;
+    const personalName = String(serverUser.name ?? user?.name ?? "");
+    const personalPhone = String(serverUser.phone ?? user?.phone ?? "");
+    const personalAddress = String(serverUser.address ?? user?.address ?? "");
+    const personalImage = String(serverUser.image ?? user?.image ?? "");
     personalForm.reset({
-      name: user.name ?? "",
-      phone: user.phone ?? "",
-      address: user.address ?? "",
-      image: user.image ?? "",
+      name: personalName,
+      phone: personalPhone,
+      address: personalAddress,
+      image: personalImage,
     });
-    businessForm.reset({
-      businessName: user.businessName ?? "",
-      businessDescription: user.businessDescription ?? "",
-      contactNumber: user.contactNumber ?? "",
-      businessAddress: user.businessAddress ?? "",
-      businessImage: user.businessImage ?? "",
-    });
+
+    if (profileData?.business) {
+      const business = profileData.business;
+      businessForm.reset({
+        businessName: business.businessName ?? "",
+        businessDescription: business.description ?? "",
+        contactNumber: business.contactNumber ?? "",
+        businessAddress: business.address ?? "",
+        businessImage: business.businessImage ?? "",
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, user?.name, user?.email]);
+  }, [profileData, user?.id]);
 
   const savePersonal = async (values: ProfileValues) => {
     try {
-      const result = await authClient.updateUser({
+      await api.manager.updateProfile({
         name: values.name.trim(),
         phone: values.phone.trim(),
-        address: values.address?.trim() ?? "",
         image: values.image?.trim() || "",
       });
-      if (result?.error) {
-        toast.error(result.error.message || "We couldn't save your personal details.");
-        return;
-      }
       toast.success("Personal details updated");
-      router.refresh();
       personalForm.reset(values);
+      await refetch?.();
+      router.refresh();
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
@@ -117,28 +120,34 @@ export function BusinessProfileClient() {
 
   const saveBusiness = async (values: BusinessProfileValues) => {
     try {
-      const result = await authClient.updateUser({
+      const result = await api.manager.updateProfile({
         businessName: values.businessName.trim(),
-        businessDescription: values.businessDescription.trim(),
+        description: values.businessDescription.trim(),
         contactNumber: values.contactNumber.trim(),
-        businessAddress: values.businessAddress.trim(),
+        address: values.businessAddress.trim(),
         businessImage: values.businessImage?.trim() || "",
       });
-      if (result?.error) {
-        toast.error(result.error.message || "We couldn't save your business profile.");
-        return;
-      }
       toast.success("Business profile updated", {
         description: "Customers will see these details on your packages and bookings.",
       });
+      businessForm.reset(
+        result.business
+          ? {
+              businessName: result.business.businessName ?? "",
+              businessDescription: result.business.description ?? "",
+              contactNumber: result.business.contactNumber ?? "",
+              businessAddress: result.business.address ?? "",
+              businessImage: result.business.businessImage ?? "",
+            }
+          : values,
+      );
       router.refresh();
-      businessForm.reset(values);
     } catch (err) {
       toast.error(getErrorMessage(err));
     }
   };
 
-  if (isPending) {
+  if (isPending || (profileLoading && !profileData)) {
     return (
       <div className="space-y-5">
         <div className="h-48 animate-pulse rounded-[1.5rem] bg-muted/70" />
