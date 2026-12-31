@@ -22,14 +22,12 @@ if (!authSecret) {
 
 
 
-if (mongoUri.startsWith("mongodb+srv://")) {
-  const dnsServers = (process.env.MONGODB_DNS_SERVERS ?? "8.8.8.8,1.1.1.1")
+if (mongoUri.startsWith("mongodb+srv://") && process.env.MONGODB_DNS_SERVERS) {
+  const dnsServers = process.env.MONGODB_DNS_SERVERS
     .split(",")
     .map((server) => server.trim())
     .filter(Boolean);
   if (dnsServers.length) {
-    
-    
     setDnsCallbackServers(dnsServers);
     setDnsPromiseServers(dnsServers);
   }
