@@ -22,8 +22,10 @@ if (!authSecret) {
 
 
 
-if (mongoUri.startsWith("mongodb+srv://") && process.env.MONGODB_DNS_SERVERS) {
-  const dnsServers = process.env.MONGODB_DNS_SERVERS
+const isVercel = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+
+if (mongoUri.startsWith("mongodb+srv://") && !isVercel) {
+  const dnsServers = (process.env.MONGODB_DNS_SERVERS ?? "8.8.8.8,1.1.1.1")
     .split(",")
     .map((server) => server.trim())
     .filter(Boolean);
