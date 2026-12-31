@@ -886,6 +886,23 @@ export const api = {
         );
         return mapBooking(data);
       },
+      accept: async (id: string): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/bookings/${encodeURIComponent(id)}/accept`,
+          { method: "PATCH" },
+        );
+        return mapBooking(data);
+      },
+      updateProgress: async (
+        id: string,
+        status: "preparation" | "in_progress" | "completed",
+      ): Promise<Booking> => {
+        const { data } = await requestWithMeta<Record<string, unknown>>(
+          `/admin/bookings/${encodeURIComponent(id)}/status`,
+          { method: "PATCH", body: { status: serverBookingStatus(status) } },
+        );
+        return mapBooking(data);
+      },
     },
     transactions: {
       list: async (

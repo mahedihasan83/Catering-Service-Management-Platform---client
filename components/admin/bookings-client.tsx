@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  BadgeCheck,
   CalendarDays,
+  CheckCircle2,
   CreditCard,
   Flag,
   FlagOff,
@@ -11,6 +13,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  PlayCircle,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -20,6 +23,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
 import { Pagination } from "@/components/dashboard/pagination";
 import {
   BookingStatusBadge,
@@ -38,7 +42,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAsyncData } from "@/hooks/use-async-data";
 import { api } from "@/lib/api";
-import { formatCurrency, formatDate, formatDateTime, getErrorMessage } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime, getErrorMessage, NEXT_EVENT_STATUS } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { Booking } from "@/types";
 
@@ -64,6 +68,28 @@ const PAYMENT_FILTERS = [
   { value: "refunded", label: "Refunded" },
 ];
 
+const NEXT_ACTION_COPY: Record<string, { label: string; confirmTitle: string; confirmText: string; success: string }> = {
+  preparation: {
+    label: "Start preparation",
+    confirmTitle: "Start preparing for this event?",
+    confirmText: "The customer will see the booking move into Preparation.",
+    success: "Booking moved to Preparation",
+  },
+  in_progress: {
+    label: "Mark as in progress",
+    confirmTitle: "Mark this event as in progress?",
+    confirmText: "The customer will see that catering service is being delivered today.",
+    success: "Booking marked as In Progress",
+  },
+  completed: {
+    label: "Mark as completed",
+    confirmTitle: "Mark this event as completed?",
+    confirmText:
+      "This confirms the service has been delivered. The customer's full payment will unlock immediately — this cannot be undone.",
+    success: "Event completed — payment is now unlocked for the customer",
+  },
+};
+
 function InfoBlock({
   label,
   value,
@@ -86,11 +112,11 @@ function InfoBlock({
 function BookingDetailsDialog({
   bookingId,
   onClose,
-  onFlagChange,
+  onBookingChange,
 }: {
   bookingId: string | null;
   onClose: () => void;
-  onFlagChange: (booking: Booking) => void;
+  onBookingChange: (booking: Booking) => void;
 }) {
   const { data: booking, loading, error, reload, setData } = useAsyncData(
     () => (bookingId ? api.admin.bookings.get(bookingId) : Promise.resolve(null)),
@@ -99,6 +125,8 @@ function BookingDetailsDialog({
   const [reason, setReason] = useState("");
   const [flagBusy, setFlagBusy] = useState(false);
   const [flagError, setFlagError] = useState<string | null>(null);
+  const [acceptOpen, setAcceptOpen] = useState(false);
+  const [advanceOpen, setAdvanceOpen] = useState(false);
 
   const payments =
     booking?.payments && booking.payments.length > 0
@@ -106,6 +134,44 @@ function BookingDetailsDialog({
       : booking?.payment
         ? [booking.payment]
         : [];
+
+  const nextStatus = booking ? NEXT_EVENT_STATUS[booking.status] : undefined;
+  const nextCopy = nextStatus ? NEXT_ACTION_COPY[nextStatus] : null;
+
+  const applyBookingUpdate = (updated: Booking, fallbackStatus?: Booking["status"]) => {
+    setData((prev) => (prev ? { ...prev, ...updated, status: updated?.status ?? fallbackStatus ?? prev.status } : prev));
+    if (booking) {
+      onBookingChange({ ...booking, ...updated, status: updated?.status ?? fallbackStatus ?? booking.status });
+    }
+  };
+
+  const handleAccept = async () => {
+    if (!booking) return;
+    try {
+      const updated = await api.admin.bookings.accept(booking.id);
+      applyBookingUpdate(updated, "confirmed");
+      toast.success("Booking accepted", {
+        description: "The customer has been notified and the event is now confirmed.",
+      });
+      reload();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      throw err;
+    }
+  };
+
+  const handleAdvance = async () => {
+    if (!booking || !nextStatus) return;
+    try {
+      const updated = await api.admin.bookings.updateProgress(booking.id, nextStatus);
+      applyBookingUpdate(updated, nextStatus);
+      toast.success(nextCopy?.success ?? "Booking updated");
+      reload();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      throw err;
+    }
+  };
 
   const handleFlag = async (flagged: boolean) => {
     if (!booking) return;
@@ -122,7 +188,7 @@ function BookingDetailsDialog({
         reason: flagged ? trimmed : undefined,
       });
       setData((prev) => (prev ? { ...prev, ...updated, flagged: updated?.flagged ?? flagged } : prev));
-      onFlagChange({ ...booking, ...updated, flagged: updated?.flagged ?? flagged });
+      onBookingChange({ ...booking, ...updated, flagged: updated?.flagged ?? flagged });
       toast.success(flagged ? "Booking flagged for review" : "Flag removed from booking");
       setReason("");
     } catch (err) {
@@ -135,6 +201,7 @@ function BookingDetailsDialog({
   };
 
   return (
+    <>
     <Dialog open={Boolean(bookingId)} onOpenChange={(open) => !flagBusy && !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto rounded-[1.5rem] p-5 sm:max-w-2xl sm:p-6">
         <DialogHeader>
@@ -296,6 +363,53 @@ function BookingDetailsDialog({
 
             
             <div className="rounded-2xl border border-border/80 bg-card p-4">
+              <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                <BadgeCheck className="size-4 text-primary" /> Booking workflow
+              </p>
+              {booking.status === "pending" ? (
+                <div className="mt-3 space-y-3">
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    This request is waiting for approval. Accept it to confirm the booking with the customer. Payment
+                    stays locked until the event is marked Completed.
+                  </p>
+                  <Button
+                    onClick={() => setAcceptOpen(true)}
+                    className="h-10 rounded-full px-5 text-sm font-semibold"
+                  >
+                    <CheckCircle2 className="size-4" /> Accept booking request
+                  </Button>
+                </div>
+              ) : nextStatus ? (
+                <div className="mt-3 space-y-3">
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {booking.status === "confirmed" &&
+                      "Everything is confirmed. When the team begins preparing the menu, move the booking into Preparation."}
+                    {booking.status === "preparation" &&
+                      "The kitchen is preparing the menu. Move the booking to In Progress when service starts."}
+                    {booking.status === "in_progress" &&
+                      "Once the event has been fully served, mark it Completed. This unlocks the customer's full payment — the final step in the workflow."}
+                  </p>
+                  <Button
+                    onClick={() => setAdvanceOpen(true)}
+                    className="h-10 rounded-full px-5 text-sm font-semibold"
+                  >
+                    <PlayCircle className="size-4" /> {nextCopy?.label ?? "Advance status"}
+                  </Button>
+                </div>
+              ) : booking.status === "completed" ? (
+                <p className="mt-3 rounded-xl bg-secondary/45 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+                  {booking.paymentStatus === "paid"
+                    ? "The customer has paid for this booking."
+                    : "Service completed. The customer can now pay the full amount from their dashboard."}
+                </p>
+              ) : (
+                <p className="mt-3 rounded-xl bg-secondary/45 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
+                  This booking is {booking.status}. No workflow actions are available.
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-border/80 bg-card p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
                   <Flag className="size-4 text-destructive" /> Admin review flag
@@ -373,6 +487,35 @@ function BookingDetailsDialog({
         ) : null}
       </DialogContent>
     </Dialog>
+
+    <ConfirmDialog
+      open={acceptOpen}
+      onOpenChange={setAcceptOpen}
+      title="Accept this booking request?"
+      description={
+        booking ? (
+          <>
+            Confirming availability for <strong>{formatDate(booking.eventDate)}</strong> with{" "}
+            <strong>{booking.guestCount} guests</strong> at a total of{" "}
+            <strong>{formatCurrency(booking.totalAmount)}</strong>. The customer and manager will be notified, and no
+            payment is collected until after the event is completed.
+          </>
+        ) : undefined
+      }
+      confirmLabel="Yes, accept booking"
+      onConfirm={handleAccept}
+    />
+
+    <ConfirmDialog
+      open={advanceOpen}
+      onOpenChange={setAdvanceOpen}
+      title={nextCopy?.confirmTitle ?? "Update booking status?"}
+      description={nextCopy?.confirmText}
+      confirmLabel={nextCopy?.label ?? "Confirm"}
+      destructive={nextStatus === "completed"}
+      onConfirm={handleAdvance}
+    />
+    </>
   );
 }
 
@@ -716,7 +859,7 @@ export function AdminBookingsClient() {
         key={viewId ?? "closed"}
         bookingId={viewId}
         onClose={() => setViewId(null)}
-        onFlagChange={handleFlagChange}
+        onBookingChange={handleFlagChange}
       />
     </div>
   );
